@@ -13,16 +13,14 @@
 </script>
 
 <div class="mt-5 mb-3 flex items-center justify-between gap-4">
-  <p
-    class="text-sm font-bold text-surface-dark/60 uppercase tracking-widest flex items-center gap-2"
-  >
+  <p class="brutal-label flex items-center gap-2">
     <span class="w-2 h-2 rounded-full bg-state-success animate-pulse"></span>
     {layout.name}
   </p>
   <button
     type="button"
     onclick={onToggle}
-    class="inline-flex items-center min-h-9 px-3 text-sm font-bold bg-surface-card text-surface-dark border-2 border-border rounded-brutal-sm shadow-brutal-sm cursor-pointer active:translate-0.5 active:shadow-none"
+    class="brutal-control inline-flex items-center min-h-9 px-3 text-sm font-bold"
   >
     {isVisible ? "Ocultar teclado" : "Mostrar teclado"}
   </button>

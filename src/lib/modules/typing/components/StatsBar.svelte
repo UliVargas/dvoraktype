@@ -26,7 +26,6 @@
       value: stats?.wpm ?? 0,
       Icon: Gauge,
       iconClass: "text-primary",
-      valueClass: "text-primary",
     },
     {
       label: "Precisión",
@@ -44,7 +43,7 @@
       label: "Tiempo",
       value: formatTime(stats?.elapsedTime ?? 0),
       Icon: Timer,
-      iconClass: "text-primary-dark",
+      iconClass: "text-surface-dark",
     },
   ]);
 </script>
@@ -54,17 +53,17 @@
   <div
     class="brutal-card p-4 sm:p-6 grid grid-cols-2 @lg:grid-cols-4 gap-4 sm:gap-6 text-center sm:text-left"
   >
-    {#each items as { label, value, Icon, iconClass, valueClass } (label)}
+    {#each items as { label, value, Icon, iconClass } (label)}
       <div class="flex flex-col sm:flex-row items-center sm:items-start gap-2">
         <Icon
           class={["w-5 h-5 mt-1 shrink-0 hidden sm:block", iconClass]}
           aria-hidden="true"
         />
         <div class="flex flex-col items-center sm:items-start">
-          <span class="text-xs text-surface-dark/60 uppercase tracking-wide">
+          <span class="brutal-label text-xs">
             {label}
           </span>
-          <span class={["font-mono text-xl sm:text-lg font-bold", valueClass]}>
+          <span class="font-mono text-xl sm:text-lg font-bold">
             {value}
           </span>
         </div>

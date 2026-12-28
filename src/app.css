@@ -83,6 +83,9 @@
 }
 
 @theme {
+  /* Text on a coloured ground, the same in both themes */
+  --color-ink: #1a1a1a;
+
   --color-primary: var(--primary);
   --color-primary-light: var(--primary-light);
   --color-primary-dark: var(--primary-dark);
@@ -221,49 +224,102 @@ body {
   animation: shake 0.3s ease-out;
 }
 
-/* Icons weigh the same as the 2px borders around them */
 @layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Icons weigh the same as the 2px borders around them */
   .lucide {
     stroke-width: 2.5;
   }
 }
 
-.brutal-border {
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-brutal);
-}
+/* In a layer, so utilities can still adjust them */
+@layer components {
+  .brutal-border {
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-brutal);
+  }
 
-.brutal-card {
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-brutal);
-  box-shadow: var(--shadow-brutal);
-  background-color: var(--color-surface-card);
-}
+  .brutal-card {
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-brutal);
+    box-shadow: var(--shadow-brutal);
+    background-color: var(--color-surface-card);
+  }
 
-.brutal-btn {
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-brutal);
-  box-shadow: var(--shadow-brutal);
-  transition: all 0.1s ease-out;
-  cursor: pointer;
-  font-weight: 600;
-}
+  .brutal-btn {
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-brutal);
+    box-shadow: var(--shadow-brutal);
+    transition:
+      transform 0.1s ease-out,
+      box-shadow 0.1s ease-out;
+    cursor: pointer;
+    font-weight: 700;
+  }
 
-.brutal-btn:hover {
-  transform: translate(2px, 2px);
-  box-shadow: var(--shadow-brutal-sm);
-}
+  .brutal-btn:hover {
+    transform: translate(2px, 2px);
+    box-shadow: var(--shadow-brutal-sm);
+  }
 
-.brutal-btn:active {
-  transform: translate(3px, 3px);
-  box-shadow: var(--shadow-brutal-pressed);
-}
+  .brutal-btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: var(--shadow-brutal-pressed);
+  }
 
-.brutal-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: var(--shadow-brutal);
+  .brutal-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: var(--shadow-brutal);
+  }
+
+  /* The small buttons: layout, theme, keyboard */
+  .brutal-control {
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-brutal-sm);
+    box-shadow: var(--shadow-brutal-sm);
+    background-color: var(--color-surface-card);
+    color: var(--color-surface-dark);
+    transition:
+      transform 0.1s ease-out,
+      box-shadow 0.1s ease-out;
+    cursor: pointer;
+  }
+
+  .brutal-control:hover {
+    transform: translate(1px, 1px);
+    box-shadow: var(--shadow-brutal-pressed);
+  }
+
+  .brutal-control:active {
+    transform: translate(2px, 2px);
+    box-shadow: var(--shadow-brutal-none);
+  }
+
+  /* The blue is the underline: as small text it only reaches 3:1 */
+  .brutal-link {
+    color: var(--color-surface-dark);
+    font-weight: 700;
+    text-decoration: underline 2px var(--color-primary);
+    text-underline-offset: 3px;
+  }
+
+  .brutal-link:hover {
+    text-decoration-thickness: 4px;
+  }
+
+  .brutal-label {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--color-surface-dark) 70%, transparent);
+  }
 }
 
 /* A keyboard hidden in an earlier visit is never painted (see the script in

@@ -4,7 +4,9 @@
   import Lightbulb from "@lucide/svelte/icons/lightbulb";
   import Send from "@lucide/svelte/icons/send";
   import { enhance } from "$app/forms";
+  import Alert from "#lib/shared/components/ui/Alert.svelte";
   import Button from "#lib/shared/components/ui/Button.svelte";
+  import IconTile from "#lib/shared/components/ui/IconTile.svelte";
   import type { PageProps } from "./$types";
 
   let { form }: PageProps = $props();
@@ -22,24 +24,20 @@
   );
 
   const FIELD =
-    "bg-surface border-2 border-border p-3 rounded-brutal-sm font-medium outline-none focus:border-primary transition-colors";
+    "bg-surface border-2 border-border p-3 rounded-brutal-sm font-medium placeholder:text-surface-dark/70";
 </script>
 
 <div class="flex-1 flex flex-col items-center justify-center py-12 px-4">
   <div class="max-w-2xl w-full">
     <div class="text-center mb-10">
-      <div
-        class="inline-flex items-center justify-center w-16 h-16 rounded-brutal bg-primary text-primary-foreground border-2 border-border shadow-brutal-sm mb-6"
-      >
-        <Lightbulb class="w-9 h-9 fill-white" aria-hidden="true" />
-      </div>
+      <div class="mb-6"><IconTile Icon={Lightbulb} tone="primary" /></div>
       <h1
-        class="text-4xl sm:text-5xl font-black text-surface-dark tracking-tight mb-4 leading-tight"
+        class="text-3xl md:text-4xl font-black text-surface-dark tracking-tight mb-4 leading-tight"
       >
         Buzón de Sugerencias
       </h1>
       <p
-        class="text-lg text-surface-dark/70 font-medium max-w-xl mx-auto leading-relaxed"
+        class="text-surface-dark/80 font-medium max-w-xl mx-auto leading-relaxed"
       >
         ¿Tienes una idea genial? ¿Encontraste un error? Ayúdanos a mejorar
         DvorakType enviando tus comentarios anónimos directamente al
@@ -50,13 +48,8 @@
     <div class="brutal-card p-6 sm:p-8 animate-slide-up">
       {#if form && "success" in form}
         <div class="text-center py-8">
-          <CircleCheck
-            class="w-14 h-14 mx-auto mb-4 text-state-success"
-            aria-hidden="true"
-          />
-          <h2 class="text-2xl font-bold text-state-success mb-2">
-            ¡Mensaje Recibido!
-          </h2>
+          <div class="mb-4"><IconTile Icon={CircleCheck} tone="success" /></div>
+          <h2 class="text-2xl font-black mb-2">¡Mensaje Recibido!</h2>
           <p class="text-surface-dark/70 font-medium">
             Muchísimas gracias por tomarte el tiempo de compartir tus ideas.
             Esto ayuda enormemente a mejorar la aplicación.
@@ -112,13 +105,7 @@
               required
               aria-describedby={error ? "message-error" : undefined}></textarea>
             {#if error}
-              <p
-                id="message-error"
-                role="alert"
-                class="text-sm text-state-error font-bold mt-1"
-              >
-                {error}
-              </p>
+              <Alert id="message-error" message={error} />
             {/if}
           </div>
 

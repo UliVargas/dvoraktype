@@ -48,7 +48,7 @@
   onkeyup={(event) => pressed.delete(event.code)}
 />
 
-<div class="brutal-card w-full px-1.5 py-2.5 sm:p-4 bg-surface-muted">
+<div class="brutal-card w-full px-1.5 py-2.5 sm:p-4">
   <p
     class={isUnsupported
       ? "mb-3 text-sm font-bold text-surface-dark/80"

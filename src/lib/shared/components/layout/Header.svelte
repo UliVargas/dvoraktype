@@ -51,7 +51,7 @@
         >
           Dvorak<span class="text-primary">Type</span>
         </span>
-        <span class="hidden sm:block text-xs text-surface-dark/60 font-medium">
+        <span class="hidden sm:block text-xs text-surface-dark/70 font-medium">
           Domina el Teclado Dvorak
         </span>
       </span>

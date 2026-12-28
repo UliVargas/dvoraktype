@@ -131,14 +131,12 @@
   />
   <LessonTheory {lesson} />
 
-  <div
-    class="flex gap-4 mb-3 text-sm font-bold uppercase tracking-wider text-surface-dark/60"
-  >
+  <div class="brutal-label flex gap-4 mb-3">
     <span>
-      Meta WPM: <span class="text-primary">{lesson.requiredWpm}</span>
+      Meta WPM: <span class="text-surface-dark">{lesson.requiredWpm}</span>
     </span>
     <span>
-      Meta Precisión: <span class="text-primary">
+      Meta Precisión: <span class="text-surface-dark">
         {lesson.requiredAccuracy}%
       </span>
     </span>

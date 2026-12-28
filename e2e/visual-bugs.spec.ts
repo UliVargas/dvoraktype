@@ -2,6 +2,7 @@ import { expect, test, type Locator } from "@playwright/test";
 import {
   failExercise,
   openLesson,
+  openReady,
   passExercise,
   targetText,
   typeText,
@@ -247,3 +248,51 @@ for (const width of [320, 360, 389, 390]) {
     expect(height).toBeLessThan(110);
   });
 }
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`links and goals are readable in the ${colorScheme} theme`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/leccion/leccion-05/");
+    for (const text of [
+      page.getByRole("link", { name: /^Ir a «/ }),
+      page.getByText("80%", { exact: true }),
+    ]) {
+      expect(await contrast(text)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  test(`the results dim the page in the ${colorScheme} theme`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await openLesson(page, INTRO);
+    await failExercise(page);
+    const scrim = page.getByRole("dialog").locator("..");
+    // Any light channel would brighten a dark page instead
+    expect(
+      await scrim.evaluate((element) => {
+        const context = document.createElement("canvas").getContext("2d")!;
+        context.fillStyle = getComputedStyle(element).backgroundColor;
+        context.fillRect(0, 0, 1, 1);
+        return Math.max(...context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+      }),
+    ).toBeLessThan(60);
+  });
+}
+
+test("small controls look and respond alike", async ({ page }) => {
+  await openReady(page, "/practica/");
+  const styles = await Promise.all(
+    ["Dvorak Español", "Alternar Tema", "Ocultar teclado"].map((name) =>
+      page.getByRole("button", { name }).evaluate((element) => {
+        const { borderWidth, borderRadius, boxShadow, transition } =
+          getComputedStyle(element);
+        return { borderWidth, borderRadius, boxShadow, transition };
+      }),
+    ),
+  );
+  expect(styles[1]).toEqual(styles[0]);
+  expect(styles[2]).toEqual(styles[0]);
+});

@@ -14,6 +14,7 @@
     lessonStatus,
     whereToStart,
   } from "#lib/modules/lessons/lesson-rules.ts";
+  import Button from "#lib/shared/components/ui/Button.svelte";
   import ProgressBar from "#lib/shared/components/ui/ProgressBar.svelte";
   import { siteJsonLd } from "#lib/shared/seo.ts";
   import type { PageProps } from "./$types";
@@ -49,9 +50,7 @@
 </svelte:head>
 
 <div class="space-y-10 animate-fade-in">
-  <div
-    class="brutal-card bg-surface px-2 py-4 sm:p-8 flex flex-col items-center"
-  >
+  <div class="brutal-card px-2 py-4 sm:p-8 flex flex-col items-center">
     <h1
       class="text-3xl md:text-4xl font-black text-surface-dark mb-4 text-center tracking-tight"
     >
@@ -64,12 +63,7 @@
       distribución que tienes configurada en tu sistema ({layoutNames}) para que
       el teclado en pantalla y las lecciones muestren tus teclas.
     </p>
-    <a
-      href={start.href}
-      class="brutal-btn mb-6 inline-flex items-center justify-center min-h-12 px-6 bg-primary text-primary-foreground font-extrabold!"
-    >
-      {start.label}
-    </a>
+    <div class="mb-6"><Button href={start.href}>{start.label}</Button></div>
 
     <div class="w-full max-w-[62rem] mb-4">
       <Keyboard layout={definition.layout} />
@@ -84,7 +78,7 @@
     <div
       class="flex flex-col md:flex-row items-center justify-between gap-6 mb-6"
     >
-      <h2 class="text-2xl font-bold flex items-center gap-3">
+      <h2 class="text-2xl font-black flex items-center gap-3">
         <span class="w-3 h-8 bg-primary inline-block brutal-border"></span>
         Ruta de Aprendizaje
       </h2>

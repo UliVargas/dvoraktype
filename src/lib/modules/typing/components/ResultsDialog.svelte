@@ -5,6 +5,7 @@
   import Alert from "../../../shared/components/ui/Alert.svelte";
   import Button from "../../../shared/components/ui/Button.svelte";
   import type { TypingStats } from "../typing-types";
+  import IconTile from "../../../shared/components/ui/IconTile.svelte";
   import StatsBar from "./StatsBar.svelte";
 
   interface Props {
@@ -44,7 +45,7 @@
 </script>
 
 <div
-  class="fixed inset-0 z-50 flex overflow-y-auto p-4 bg-surface-dark/40 backdrop-blur-sm animate-fade-in"
+  class="fixed inset-0 z-50 flex overflow-y-auto p-4 bg-black/50 backdrop-blur-sm animate-fade-in"
 >
   <div
     {@attach focusPrimary}
@@ -55,22 +56,13 @@
     class="max-w-md w-full m-auto focus:outline-none"
     onkeydown={onKeyDown}
   >
-    <div class={["brutal-card p-6 bg-surface", !passed && "animate-shake"]}>
+    <div class={["brutal-card p-6", !passed && "animate-shake"]}>
       <div class="text-center mb-6">
-        <div
-          class={[
-            "inline-flex items-center justify-center w-16 h-16 rounded-full border-4 brutal-border mb-4",
-            passed
-              ? "bg-state-success text-white"
-              : "bg-state-warning text-[#1a1a1a]",
-          ]}
-          aria-hidden="true"
-        >
-          {#if passed}
-            <Trophy class="w-8 h-8" />
-          {:else}
-            <RotateCcw class="w-8 h-8" />
-          {/if}
+        <div class="mb-4">
+          <IconTile
+            Icon={passed ? Trophy : RotateCcw}
+            tone={passed ? "success" : "warning"}
+          />
         </div>
         <h2 id={titleId} class="text-3xl font-black mb-2">
           {passed ? "¡Excelente!" : "Casi lo logras"}
@@ -97,8 +89,8 @@
           <RotateCcw class="w-5 h-5" aria-hidden="true" /> Reintentar
         </Button>
         {#if passed}
-          <Button class="flex-1 border-4" onclick={onNext}>
-            <span class="font-black">{nextLabel}</span>
+          <Button class="flex-1" onclick={onNext}>
+            {nextLabel}
             <ArrowRight class="w-5 h-5" aria-hidden="true" />
           </Button>
         {/if}

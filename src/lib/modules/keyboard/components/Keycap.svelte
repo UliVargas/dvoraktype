@@ -52,11 +52,7 @@
     isStructural && !isShift ? "hidden @min-[850px]:flex" : "flex",
     isPressed && "translate-y-0.5 shadow-brutal-pressed",
     target
-      ? // #1a1a1a: dark text on every finger colour, in both themes
-        [
-          FINGER_GROUND[target],
-          "text-[#1a1a1a] border-b-border shadow-brutal-sm",
-        ]
+      ? [FINGER_GROUND[target], "text-ink border-b-border shadow-brutal-sm"]
       : [
           FINGER_EDGE[key.finger],
           isStructural

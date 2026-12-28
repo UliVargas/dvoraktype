@@ -66,7 +66,7 @@
     aria-expanded={isOpen}
     aria-controls={isOpen ? menuId : undefined}
     onclick={() => (isOpen = !isOpen)}
-    class="border-2 border-border shadow-brutal-sm rounded-brutal-sm px-2.5 sm:px-3 py-1.5 text-sm font-bold whitespace-nowrap bg-surface-card text-surface-dark cursor-pointer transition-all hover:translate-x-px hover:translate-y-px hover:shadow-brutal-pressed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary flex items-center justify-between sm:min-w-50"
+    class="brutal-control min-h-9 px-2.5 sm:px-3 text-sm font-bold whitespace-nowrap flex items-center justify-between sm:min-w-50"
   >
     <span class="hidden sm:inline">{definition.layout.name}</span>
     <span class="sm:hidden">{definition.menuLabel.replace("Dvorak ", "")}</span>

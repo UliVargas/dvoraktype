@@ -12,6 +12,7 @@
   import type { TypingStats } from "#lib/modules/typing/typing-types.ts";
   import PageTitle from "#lib/shared/components/layout/PageTitle.svelte";
   import Alert from "#lib/shared/components/ui/Alert.svelte";
+  import Disclosure from "#lib/shared/components/ui/Disclosure.svelte";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();
@@ -50,18 +51,11 @@
 <div class="w-full animate-fade-in">
   <PageTitle title="Práctica Libre" />
 
-  <details
-    class="bg-surface-card border-2 border-border px-4 py-2.5 rounded-brutal-sm shadow-brutal-sm text-sm leading-relaxed mb-4"
-  >
-    <summary class="cursor-pointer font-bold">
-      Modo Continuo: escribe a tu propio ritmo.
-    </summary>
-    <p class="mt-2 text-surface-dark/80">
-      Al terminar una frase, cargaremos la siguiente automáticamente para que no
-      rompas tu flujo. Tus estadísticas se muestran en tiempo real y se guardan
-      al terminar cada frase.
-    </p>
-  </details>
+  <Disclosure summary="Modo Continuo: escribe a tu propio ritmo.">
+    Al terminar una frase, cargaremos la siguiente automáticamente para que no
+    rompas tu flujo. Tus estadísticas se muestran en tiempo real y se guardan al
+    terminar cada frase.
+  </Disclosure>
 
   <TypingArea
     bind:this={typingArea}

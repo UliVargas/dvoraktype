@@ -19,8 +19,8 @@
     locked:
       "border-border/45 bg-surface-muted text-surface-dark/74 cursor-not-allowed",
     available: "border-border bg-surface-card",
-    "in-progress": "border-state-warning bg-state-warning/15",
-    completed: "border-state-success bg-state-correct/20",
+    "in-progress": "border-border bg-state-warning/15",
+    completed: "border-border bg-state-correct/20",
   };
   const PRESSABLE =
     "shadow-brutal hover:translate-0.5 hover:shadow-brutal-sm active:translate-1 active:shadow-brutal-pressed";
@@ -29,7 +29,7 @@
 {#snippet badge(text: string, ground: string)}
   <span
     class={[
-      "absolute -top-2 -right-2 text-primary-foreground border-2 border-border text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-brutal-sm shadow-brutal rotate-3 z-10",
+      "absolute -top-2 -right-2 text-ink border-2 border-border text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-brutal-sm shadow-brutal-sm rotate-3 z-10",
       ground,
     ]}
   >
@@ -44,7 +44,7 @@
   role={isLocked ? "link" : undefined}
   aria-disabled={isLocked ? "true" : undefined}
   class={[
-    "flex flex-col h-full border-2 rounded-brutal-sm p-4 sm:p-5 transition-all text-left relative",
+    "flex flex-col h-full border-2 rounded-brutal p-4 sm:p-5 transition-all text-left relative",
     STATUS_CLASS[status],
     !isLocked && PRESSABLE,
   ]}
@@ -85,7 +85,7 @@
 
   {#if status === "completed" && best}
     <div
-      class="flex items-center gap-4 pt-2 border-t border-border/40 text-sm text-surface-dark/70"
+      class="flex items-center gap-4 pt-2 border-t-2 border-border/20 text-sm text-surface-dark/70"
     >
       <span class="flex items-center gap-1">
         <Gauge class="w-4 h-4 text-primary" aria-hidden="true" />

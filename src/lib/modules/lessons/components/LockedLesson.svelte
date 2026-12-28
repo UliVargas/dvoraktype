@@ -10,10 +10,7 @@
     Completa la lección anterior para desbloquearla.
   </p>
   {#if previous}
-    <a
-      href="/leccion/{previous.id}/"
-      class="inline-block font-bold text-primary underline"
-    >
+    <a href="/leccion/{previous.id}/" class="brutal-link inline-block">
       Ir a «{previous.title}»
     </a>
   {/if}
