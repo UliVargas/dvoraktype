@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 /* ========================================
-   Fuentes — Inter + JetBrains Mono (OFL, ver assets/fonts)
+   Fuentes — Inter + JetBrains Mono (OFL, ver src/lib/shared/assets/fonts)
    Servidas desde el propio sitio: un @import a Google Fonts encadenaba
    tres descargas antes del primer pintado. Solo el subconjunto latino,
-   que cubre el español (ñ, acentos, ¿ ¡, « »). root.tsx precarga estos
+   que cubre el español (ñ, acentos, ¿ ¡, « »). +layout.svelte precarga estos
    mismos archivos: si cambias uno, cambia los dos.
    ======================================== */
 @font-face {
@@ -12,7 +12,7 @@
   font-style: normal;
   font-weight: 400 900;
   font-display: swap;
-  src: url("./assets/fonts/inter-latin.woff2") format("woff2");
+  src: url("./lib/shared/assets/fonts/inter-latin.woff2") format("woff2");
 }
 
 @font-face {
@@ -20,7 +20,8 @@
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url("./assets/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  src: url("./lib/shared/assets/fonts/jetbrains-mono-latin.woff2")
+    format("woff2");
 }
 
 /* ========================================
@@ -287,4 +288,10 @@ body {
   cursor: not-allowed;
   transform: none;
   box-shadow: var(--shadow-brutal);
+}
+
+/* El teclado que la persona ocultó en otra visita no llega a pintarse
+   (ver el script de app.html y KeyboardPanel.svelte) */
+[data-keyboard="hidden"] [data-keyboard-panel] {
+  display: none;
 }

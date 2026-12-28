@@ -1,0 +1,26 @@
+<script lang="ts">
+  import ArrowLeft from "@lucide/svelte/icons/arrow-left";
+
+  interface Props {
+    title: string;
+    subtitle?: string;
+  }
+
+  let { title, subtitle }: Props = $props();
+</script>
+
+<div class="flex items-center justify-between gap-4 mb-4">
+  <a
+    href="/"
+    class="flex items-center gap-2 text-surface-dark/70 hover:text-primary font-bold"
+  >
+    <ArrowLeft class="w-5 h-5 shrink-0" aria-hidden="true" />
+    Volver a Lecciones
+  </a>
+  <div class="text-right">
+    <h1 class="text-2xl font-black">{title}</h1>
+    {#if subtitle}
+      <p class="text-sm font-medium opacity-70">{subtitle}</p>
+    {/if}
+  </div>
+</div>
