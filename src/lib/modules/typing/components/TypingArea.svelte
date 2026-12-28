@@ -67,7 +67,7 @@
 <!-- The keyboard goes to the input; the click is a shortcut to focus it -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
-  class="brutal-card p-6 text-2xl md:text-3xl font-mono leading-relaxed tracking-wide focus-within:outline-4 focus-within:outline-primary/60 focus-within:outline-offset-2 relative cursor-text"
+  class="brutal-card p-6 text-2xl md:text-3xl font-mono leading-relaxed tracking-wide focus-within:outline-4 focus-within:outline-accent/60 focus-within:outline-offset-2 relative cursor-text"
   onclick={focus}
 >
   <!-- svelte-ignore a11y_autofocus -->

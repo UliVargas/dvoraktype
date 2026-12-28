@@ -54,7 +54,7 @@
     <h1
       class="text-3xl md:text-4xl font-black text-surface-dark mb-4 text-center tracking-tight"
     >
-      Bienvenido a Dvorak<span class="text-primary">Type</span>
+      Bienvenido a Dvorak<span class="text-accent">Type</span>
     </h1>
     <p
       class="text-sm md:text-base text-surface-dark/80 mb-6 max-w-3xl text-center font-medium"

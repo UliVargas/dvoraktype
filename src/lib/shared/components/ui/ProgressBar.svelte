@@ -16,7 +16,7 @@
     class="h-4 bg-surface-muted border-2 border-border rounded-brutal-sm overflow-hidden"
   >
     <div
-      class="h-full bg-primary transition-[width] duration-300 ease-out"
+      class="h-full bg-accent transition-[width] duration-300 ease-out"
       style:width="{value}%"
       role="progressbar"
       aria-valuenow={value}

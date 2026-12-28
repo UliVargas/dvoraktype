@@ -97,8 +97,8 @@
           class={[
             "text-left px-3 py-2.5 text-sm font-bold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset transition-colors border-t-2 border-border/20 first:border-t-0",
             current === variant
-              ? "bg-primary text-primary-foreground hover:bg-primary-light focus-visible:ring-border"
-              : "text-surface-dark hover:bg-surface-muted focus-visible:ring-primary",
+              ? "bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:ring-primary-foreground"
+              : "text-surface-dark hover:bg-surface-muted focus-visible:ring-accent",
           ]}
         >
           {getLayoutDefinition(variant).menuLabel}

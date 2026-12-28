@@ -29,6 +29,6 @@
   {#if char === " " && state === "pending"}<span class="opacity-40">
       ·
     </span>{:else}{char}{/if}{#if isCurrent}<span
-      class="absolute left-0 bottom-0 w-full h-1 bg-primary animate-cursor-blink"
+      class="absolute left-0 bottom-0 w-full h-1 bg-accent animate-cursor-blink"
     ></span>{/if}
 </span>

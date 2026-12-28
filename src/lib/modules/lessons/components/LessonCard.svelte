@@ -58,7 +58,7 @@
   {/if}
 
   <div class="flex items-baseline gap-3 mb-1">
-    <span class={["font-mono text-2xl font-bold", !isLocked && "text-primary"]}>
+    <span class={["font-mono text-2xl font-bold", !isLocked && "text-accent"]}>
       {lesson.id.replace("leccion-", "")}
     </span>
     <h3 class="text-lg font-bold">{lesson.title}</h3>
@@ -88,7 +88,7 @@
       class="flex items-center gap-4 pt-2 border-t-2 border-border/20 text-sm text-surface-dark/70"
     >
       <span class="flex items-center gap-1">
-        <Gauge class="w-4 h-4 text-primary" aria-hidden="true" />
+        <Gauge class="w-4 h-4 text-accent" aria-hidden="true" />
         <span class="font-mono font-bold">{best.bestWpm}</span> wpm
       </span>
       <span class="flex items-center gap-1">

@@ -20,11 +20,12 @@
 }
 
 :root {
-  --primary: oklch(67.47% 0.1725 259.61);
-  --primary-light: oklch(80% 0.12 259.61);
-  --primary-dark: oklch(50% 0.15 259.61);
-  /* Dark text on the blue: white only reaches 3:1 (WCAG asks for 4.5:1) */
-  --primary-foreground: #1a1a1a;
+  /* The portfolio's cobalt: fills in both themes, under white text */
+  --primary: #0047ab;
+  --primary-hover: #003580;
+  --primary-foreground: #ffffff;
+  /* The blue on the page's own ground: text, icons, focus */
+  --accent: #0047ab;
 
   --surface: #f5f0eb;
   --surface-card: #ffffff;
@@ -51,12 +52,7 @@
 }
 
 .dark {
-  /* Lighter than in light mode: it has contrast as text on the dark background
-     and as a background under dark text (both > 6:1) */
-  --primary: oklch(70% 0.1725 259.61);
-  --primary-light: oklch(80% 0.12 259.61);
-  --primary-dark: oklch(45% 0.15 259.61);
-  --primary-foreground: #1a1a1a;
+  --accent: #93c5fd;
 
   --surface: #0f0f12;
   --surface-card: #18181c;
@@ -87,9 +83,9 @@
   --color-ink: #1a1a1a;
 
   --color-primary: var(--primary);
-  --color-primary-light: var(--primary-light);
-  --color-primary-dark: var(--primary-dark);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
 
   --color-surface: var(--surface);
   --color-surface-card: var(--surface-card);
@@ -125,7 +121,7 @@
   --color-finger-right-middle: var(--finger-right-middle);
   --color-finger-right-ring: var(--finger-right-ring);
   --color-finger-right-pinky: var(--finger-right-pinky);
-  --color-finger-thumb: var(--primary);
+  --color-finger-thumb: var(--accent);
 }
 
 html {
@@ -226,7 +222,7 @@ body {
 
 @layer base {
   :focus-visible {
-    outline: 3px solid var(--color-primary);
+    outline: 3px solid var(--color-accent);
     outline-offset: 2px;
   }
 
@@ -301,11 +297,10 @@ body {
     box-shadow: var(--shadow-brutal-none);
   }
 
-  /* The blue is the underline: as small text it only reaches 3:1 */
   .brutal-link {
     color: var(--color-surface-dark);
     font-weight: 700;
-    text-decoration: underline 2px var(--color-primary);
+    text-decoration: underline 2px var(--color-accent);
     text-underline-offset: 3px;
   }
 

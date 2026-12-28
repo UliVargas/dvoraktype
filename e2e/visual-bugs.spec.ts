@@ -258,6 +258,8 @@ for (const colorScheme of ["light", "dark"] as const) {
     for (const text of [
       page.getByRole("link", { name: /^Ir a «/ }),
       page.getByText("80%", { exact: true }),
+      page.getByRole("banner").getByText("Type", { exact: true }),
+      page.getByRole("link", { name: "Aprendizaje" }),
     ]) {
       expect(await contrast(text)).toBeGreaterThanOrEqual(4.5);
     }

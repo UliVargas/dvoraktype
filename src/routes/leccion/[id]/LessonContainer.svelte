@@ -90,7 +90,7 @@
       particleCount: 150,
       spread: 70,
       origin: { y: 0.6 },
-      colors: ["#2563eb", "#16a34a", "#eab308", "#000000", "#ffffff"],
+      colors: ["#0047ab", "#16a34a", "#eab308", "#000000", "#ffffff"],
       disableForReducedMotion: true,
     });
   }

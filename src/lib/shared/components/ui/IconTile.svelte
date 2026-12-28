@@ -8,17 +8,17 @@
 
   let { Icon, tone }: Props = $props();
 
-  const GROUND = {
-    primary: "bg-primary",
-    success: "bg-state-success",
-    warning: "bg-state-warning",
+  const TONE_CLASS = {
+    primary: "bg-primary text-primary-foreground",
+    success: "bg-state-success text-ink",
+    warning: "bg-state-warning text-ink",
   };
 </script>
 
 <span
   class={[
-    "brutal-border inline-flex items-center justify-center w-16 h-16 shadow-brutal-sm text-ink",
-    GROUND[tone],
+    "brutal-border inline-flex items-center justify-center w-16 h-16 shadow-brutal-sm",
+    TONE_CLASS[tone],
   ]}
   aria-hidden="true"
 >

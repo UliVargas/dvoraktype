@@ -25,7 +25,7 @@
       label: "WPM",
       value: stats?.wpm ?? 0,
       Icon: Gauge,
-      iconClass: "text-primary",
+      iconClass: "text-accent",
     },
     {
       label: "Precisión",
