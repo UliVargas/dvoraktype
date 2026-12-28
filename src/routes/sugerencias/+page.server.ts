@@ -35,8 +35,8 @@ export const actions: Actions = {
       Object.fromEntries(await request.formData()),
     );
     if (!form.success) {
-      const { message } = form.error.flatten().fieldErrors;
-      return fail(400, { error: message?.[0] ?? "Revisa los datos." });
+      const issue = form.error.issues.find(({ path }) => path[0] === "message");
+      return fail(400, { error: issue?.message ?? "Revisa los datos." });
     }
 
     const visitorId = ensureRequestSessionId(event, !dev);

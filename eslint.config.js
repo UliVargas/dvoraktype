@@ -34,6 +34,7 @@ export default defineConfig(
     rules: {
       // TypeScript already reports undefined names
       "no-undef": "off",
+      "@typescript-eslint/no-deprecated": "error",
       // No base path: internal links are plain, as in the served HTML
       "svelte/no-navigation-without-resolve": "off",
     },
