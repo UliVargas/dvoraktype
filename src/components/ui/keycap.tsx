@@ -1,5 +1,5 @@
 import { component$ } from "@builder.io/qwik";
-import type { FingerName } from "../../data/types";
+import type { FingerName } from "../../lib/modules/keyboard/keyboard-types";
 
 export interface KeycapProps {
   label: string;

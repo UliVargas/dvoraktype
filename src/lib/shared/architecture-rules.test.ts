@@ -149,8 +149,18 @@ describe("architecture boundaries", () => {
       `import { x } from "../client";`,
     ],
     ["shared", "the ORM outside the database folder", SHARED, ORM],
-    ["shared", "the connection next to it", SHARED, `import { db } from "./database";`],
-    ["shared", "the connection from a sibling folder", "src/lib/shared/server/http/demo.ts", `import { db } from "../database";`],
+    [
+      "shared",
+      "the connection next to it",
+      SHARED,
+      `import { db } from "./database";`,
+    ],
+    [
+      "shared",
+      "the connection from a sibling folder",
+      "src/lib/shared/server/http/demo.ts",
+      `import { db } from "../database";`,
+    ],
   ])("a %s can't import %s", async (_from, _what, filePath, code) => {
     expect(await isAllowed(filePath, code)).toBe(false);
   });

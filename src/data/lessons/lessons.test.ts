@@ -4,8 +4,8 @@ import {
   LAYOUT_VARIANT_IDS,
   getKeyCodesForChar,
   getLayoutDefinition,
-} from "../layout-registry";
-import type { LayoutVariant } from "../types";
+} from "../../lib/modules/keyboard/layout-registry";
+import type { LayoutVariant } from "../../lib/modules/keyboard/keyboard-types";
 
 function isTypeable(variant: LayoutVariant, char: string): boolean {
   return (

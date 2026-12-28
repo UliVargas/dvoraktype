@@ -1,7 +1,7 @@
 import { createDOM } from "@builder.io/qwik/testing";
 import { describe, expect, it } from "vitest";
-import { getLayoutDefinition } from "../../data/layout-registry";
-import type { LayoutVariant } from "../../data/types";
+import { getLayoutDefinition } from "../../lib/modules/keyboard/layout-registry";
+import type { LayoutVariant } from "../../lib/modules/keyboard/keyboard-types";
 import { Keyboard } from "./keyboard";
 
 async function renderKeyboard(variant: LayoutVariant, targetChar?: string) {

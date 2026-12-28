@@ -6,12 +6,12 @@ import {
   type PropFunction,
   type Signal,
 } from "@builder.io/qwik";
-import { type TypingStats } from "../data/types";
+import { type TypingStats } from "../lib/modules/typing/typing-types";
 import {
   computeStats,
   createTypingSession,
   typeText,
-} from "./typing-session";
+} from "../lib/modules/typing/typing-session";
 
 export interface UseTypingEngineProps {
   targetText: string;

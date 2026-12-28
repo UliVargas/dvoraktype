@@ -1,5 +1,5 @@
 import { component$ } from "@builder.io/qwik";
-import type { CharState } from "../../data/types";
+import type { CharState } from "../../lib/modules/typing/typing-types";
 
 interface TypingCharProps {
   char: string;

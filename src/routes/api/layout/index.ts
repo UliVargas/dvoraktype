@@ -1,6 +1,6 @@
 import type { RequestHandler } from "@builder.io/qwik-city";
 import { progressService } from "../../../server/progress.service";
-import { parseLayoutRequest } from "../../../server/request-rules";
+import { parseLayoutRequest } from "../../../lib/modules/keyboard/schemas/layout.schema";
 import { getSessionId } from "../../../server/session";
 
 export const onPost: RequestHandler = async (requestEvent) => {

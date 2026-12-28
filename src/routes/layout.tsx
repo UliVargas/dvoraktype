@@ -8,8 +8,8 @@ import {
 } from "@builder.io/qwik";
 import type { DocumentHead } from "@builder.io/qwik-city";
 import { routeLoader$ } from "@builder.io/qwik-city";
-import { type LayoutVariant } from "../data/types";
-import { DEFAULT_LAYOUT, isLayoutVariant } from "../data/layout-registry";
+import { type LayoutVariant } from "../lib/modules/keyboard/keyboard-types";
+import { DEFAULT_LAYOUT, isLayoutVariant } from "../lib/modules/keyboard/layout-registry";
 import { progressService } from "../server/progress.service";
 import { ensureRequestSessionId } from "../server/session";
 import { withFallback } from "../server/fallback";

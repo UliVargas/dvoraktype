@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import legacyKeyCodes from "./__fixtures__/legacy-key-codes.json";
-import { lessons } from "./lessons";
-import { quotesEs } from "./quotes";
-import { commonWordsEn, commonWordsEs } from "./words";
+import { lessons } from "../../../data/lessons";
+import { quotesEs } from "../../../data/quotes";
+import { commonWordsEn, commonWordsEs } from "../../../data/words";
 import {
   DEFAULT_LAYOUT,
   LAYOUT_VARIANT_IDS,
@@ -10,7 +10,7 @@ import {
   getLayoutDefinition,
   isLayoutVariant,
 } from "./layout-registry";
-import type { LayoutVariant } from "./types";
+import type { LayoutVariant } from "./keyboard-types";
 
 describe("layout registry", () => {
   it("registers every layout variant with its own layout", () => {
@@ -25,10 +25,18 @@ describe("layout registry", () => {
   });
 
   it("keeps the UI labels used before the refactor", () => {
-    expect(getLayoutDefinition("es-dvorak-xkb").layout.name).toBe("Dvorak Español");
-    expect(getLayoutDefinition("es-dvorak-xkb").menuLabel).toBe("Dvorak Español");
-    expect(getLayoutDefinition("us-dvorak-intl").layout.name).toBe("Dvorak US Internacional");
-    expect(getLayoutDefinition("us-dvorak-intl").menuLabel).toBe("Dvorak US Int.");
+    expect(getLayoutDefinition("es-dvorak-xkb").layout.name).toBe(
+      "Dvorak Español",
+    );
+    expect(getLayoutDefinition("es-dvorak-xkb").menuLabel).toBe(
+      "Dvorak Español",
+    );
+    expect(getLayoutDefinition("us-dvorak-intl").layout.name).toBe(
+      "Dvorak US Internacional",
+    );
+    expect(getLayoutDefinition("us-dvorak-intl").menuLabel).toBe(
+      "Dvorak US Int.",
+    );
   });
 
   it("validates variant ids from the registry keys", () => {
@@ -56,7 +64,10 @@ describe("getKeyCodesForChar", () => {
     it(`highlights the same keys as before for ${variant}`, () => {
       for (const [char, codes] of Object.entries(byChar)) {
         if (intendedChanges[variant]?.includes(char)) continue;
-        expect([char, getKeyCodesForChar(variant as LayoutVariant, char)]).toEqual([char, codes]);
+        expect([
+          char,
+          getKeyCodesForChar(variant as LayoutVariant, char),
+        ]).toEqual([char, codes]);
       }
     });
   }
@@ -70,7 +81,9 @@ describe("getKeyCodesForChar", () => {
 
   it("degrades to the default layout for an unregistered variant", () => {
     const unknown = "qwerty" as LayoutVariant;
-    expect(getKeyCodesForChar(unknown, "a")).toEqual(getKeyCodesForChar(DEFAULT_LAYOUT, "a"));
+    expect(getKeyCodesForChar(unknown, "a")).toEqual(
+      getKeyCodesForChar(DEFAULT_LAYOUT, "a"),
+    );
   });
 
   it("returns nothing for empty input or unknown characters", () => {
@@ -92,15 +105,25 @@ describe("Latin American Dvorak (XKB latam dvorak)", () => {
   it("puts ¿ and ¡ on the key right of 0 (¿ unshifted, ¡ with Shift)", () => {
     expect(getKeyCodesForChar(latam, "¿")).toEqual(["Equal"]);
     expect(getKeyCodesForChar(latam, "¡")).toEqual(["Equal"]);
-    const equalKey = getLayoutDefinition(latam).layout.rows.number.find((k) => k.code === "Equal");
+    const equalKey = getLayoutDefinition(latam).layout.rows.number.find(
+      (k) => k.code === "Equal",
+    );
     expect([equalKey?.key, equalKey?.shiftKey]).toEqual(["¿", "¡"]);
   });
 
   it("composes acute accents and diaeresis with the dead key right of L", () => {
     expect(getKeyCodesForChar(latam, "á")).toEqual(["BracketLeft", "KeyA"]);
-    expect(getKeyCodesForChar(latam, "É")).toEqual(["BracketLeft", ...getKeyCodesForChar(latam, "E")]);
-    expect(getKeyCodesForChar(latam, "ü")).toEqual(["BracketLeft", ...getKeyCodesForChar(latam, "u")]);
-    const deadKey = getLayoutDefinition(latam).layout.rows.top.find((k) => k.code === "BracketLeft");
+    expect(getKeyCodesForChar(latam, "É")).toEqual([
+      "BracketLeft",
+      ...getKeyCodesForChar(latam, "E"),
+    ]);
+    expect(getKeyCodesForChar(latam, "ü")).toEqual([
+      "BracketLeft",
+      ...getKeyCodesForChar(latam, "u"),
+    ]);
+    const deadKey = getLayoutDefinition(latam).layout.rows.top.find(
+      (k) => k.code === "BracketLeft",
+    );
     expect([deadKey?.key, deadKey?.shiftKey]).toEqual(["´", "¨"]);
   });
 
@@ -109,13 +132,25 @@ describe("Latin American Dvorak (XKB latam dvorak)", () => {
       new Map(
         Object.values(getLayoutDefinition(variant).layout.rows)
           .flat()
-          .map((k) => [k.code, [k.key, k.shiftKey, k.finger, k.row, k.position]]),
+          .map((k) => [
+            k.code,
+            [k.key, k.shiftKey, k.finger, k.row, k.position],
+          ]),
       );
     const es = keysByCode("es-dvorak-xkb");
     const la = keysByCode(latam);
-    const changed = [...la.keys()].filter((code) => JSON.stringify(la.get(code)) !== JSON.stringify(es.get(code)));
+    const changed = [...la.keys()].filter(
+      (code) => JSON.stringify(la.get(code)) !== JSON.stringify(es.get(code)),
+    );
     expect(changed.sort()).toEqual(
-      ["Backquote", "Backslash", "BracketLeft", "Digit3", "Equal", "Quote"].sort(),
+      [
+        "Backquote",
+        "Backslash",
+        "BracketLeft",
+        "Digit3",
+        "Equal",
+        "Quote",
+      ].sort(),
     );
     expect(la.get("Backquote")?.slice(0, 2)).toEqual(["|", "°"]);
     expect(la.get("Digit3")?.slice(0, 2)).toEqual(["3", "#"]);
@@ -140,23 +175,36 @@ describe("every practice character is typeable", () => {
   it("guides ñ on US International through the ~ dead key", () => {
     // ~ is Shift+` (Backquote) on US Dvorak, and n/N sit on the physical KeyL position
     expect(getKeyCodesForChar("us-dvorak-intl", "~")).toEqual(["Backquote"]);
-    expect(getKeyCodesForChar("us-dvorak-intl", "ñ")).toEqual(["Backquote", "KeyL"]);
-    expect(getKeyCodesForChar("us-dvorak-intl", "Ñ")).toEqual(["Backquote", "KeyL"]);
+    expect(getKeyCodesForChar("us-dvorak-intl", "ñ")).toEqual([
+      "Backquote",
+      "KeyL",
+    ]);
+    expect(getKeyCodesForChar("us-dvorak-intl", "Ñ")).toEqual([
+      "Backquote",
+      "KeyL",
+    ]);
   });
 
   for (const variant of LAYOUT_VARIANT_IDS) {
     it(`highlights a key for every practice character in ${variant}, except declared exceptions`, () => {
       const unsupported = getLayoutDefinition(variant).unsupportedChars;
       const missing = practiceChars.filter(
-        (c) => getKeyCodesForChar(variant, c).length === 0 && !unsupported.includes(c),
+        (c) =>
+          getKeyCodesForChar(variant, c).length === 0 &&
+          !unsupported.includes(c),
       );
       expect(missing).toEqual([]);
     });
   }
 
   it("declares ¿ and ¡ as unsupported only on US International", () => {
-    expect(getLayoutDefinition("us-dvorak-intl").unsupportedChars).toEqual(["¿", "¡"]);
+    expect(getLayoutDefinition("us-dvorak-intl").unsupportedChars).toEqual([
+      "¿",
+      "¡",
+    ]);
     expect(getLayoutDefinition("es-dvorak-xkb").unsupportedChars).toEqual([]);
-    expect(getLayoutDefinition("latam-dvorak-xkb").unsupportedChars).toEqual([]);
+    expect(getLayoutDefinition("latam-dvorak-xkb").unsupportedChars).toEqual(
+      [],
+    );
   });
 });

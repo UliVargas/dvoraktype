@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { MAX_ACCURACY, MAX_WPM } from "../data/limits";
+import { MAX_ACCURACY, MAX_WPM } from "../lib/modules/typing/typing-limits";
 import {
   pgTable,
   text,

@@ -1,7 +1,7 @@
 import { component$, useSignal, $ } from "@builder.io/qwik";
 import { createDOM } from "@builder.io/qwik/testing";
 import { describe, expect, it } from "vitest";
-import type { TypingStats } from "../../data/types";
+import type { TypingStats } from "../../lib/modules/typing/typing-types";
 import { TypingArea } from "./typing-area";
 
 // Renders TypingArea and exposes its progress in the DOM for assertions

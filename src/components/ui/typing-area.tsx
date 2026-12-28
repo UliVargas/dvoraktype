@@ -5,7 +5,7 @@ import {
   type PropFunction,
   type Signal,
 } from "@builder.io/qwik";
-import { type TypingStats } from "../../data/types";
+import { type TypingStats } from "../../lib/modules/typing/typing-types";
 import { useTypingEngine } from "../../hooks/use-typing-engine";
 import { TypingChar } from "./typing-char";
 

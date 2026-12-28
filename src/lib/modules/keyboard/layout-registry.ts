@@ -9,18 +9,16 @@
 // este registro.
 // ============================================================================
 
-import {
-  esDvorakLayout,
-  latamDvorakLayout,
-  usDvorakIntlLayout,
-} from "./dvorak-layout";
+import { esDvorakLayout } from "./layouts/es-dvorak-xkb";
+import { latamDvorakLayout } from "./layouts/latam-dvorak-xkb";
+import { usDvorakIntlLayout } from "./layouts/us-dvorak-intl";
 import {
   ES_DVORAK_XKB,
   LATAM_DVORAK_XKB,
   US_DVORAK_INTL,
   type LayoutVariantConfig,
-} from "./layout-variants";
-import type { KeyboardLayout, LayoutVariant } from "./types";
+} from "./layout-metadata";
+import type { KeyboardLayout, LayoutVariant } from "./keyboard-types";
 
 export interface LayoutDefinition {
   readonly layout: KeyboardLayout;
@@ -47,8 +45,16 @@ export interface LayoutDefinition {
 function accentCompositions(acute: string, diaeresis: string) {
   const compositions: Record<string, string[]> = {};
   for (const [accented, base] of [
-    ["á", "a"], ["é", "e"], ["í", "i"], ["ó", "o"], ["ú", "u"],
-    ["Á", "A"], ["É", "E"], ["Í", "I"], ["Ó", "O"], ["Ú", "U"],
+    ["á", "a"],
+    ["é", "e"],
+    ["í", "i"],
+    ["ó", "o"],
+    ["ú", "u"],
+    ["Á", "A"],
+    ["É", "E"],
+    ["Í", "I"],
+    ["Ó", "O"],
+    ["Ú", "U"],
   ]) {
     compositions[accented] = [acute, base];
   }
@@ -136,9 +142,7 @@ export function getKeyCodesForChar(
   const codes = charToCode(getLayoutDefinition(variant).layout.variant);
   const sequence = getLayoutDefinition(variant).deadKeyCompositions[char];
   if (sequence) {
-    return sequence
-      .map((c) => codes.get(c))
-      .filter((c): c is string => !!c);
+    return sequence.map((c) => codes.get(c)).filter((c): c is string => !!c);
   }
   const code = codes.get(char);
   return code ? [code] : [];

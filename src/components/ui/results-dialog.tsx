@@ -6,7 +6,7 @@ import {
   type QRL,
 } from "@builder.io/qwik";
 import { LuArrowRight, LuRefreshCw, LuTrophy } from "@qwikest/icons/lucide";
-import type { TypingStats } from "../../data/types";
+import type { TypingStats } from "../../lib/modules/typing/typing-types";
 import { Button } from "./button";
 import { Card } from "./card";
 import { StatsBar } from "./stats-bar";

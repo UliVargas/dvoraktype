@@ -2,7 +2,7 @@ import { eq, and, desc, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { users, lessonProgress, exerciseProgress, freePracticeStats, userSettings, feedbacks } from '../db/schema';
 import { lessons } from '../data/lessons';
-import { DEFAULT_LAYOUT } from '../data/layout-registry';
+import { DEFAULT_LAYOUT } from '../lib/modules/keyboard/layout-registry';
 import { evaluateExercise, isLessonUnlocked } from './progress-rules';
 
 export const progressService = {

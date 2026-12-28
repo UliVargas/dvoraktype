@@ -1,4 +1,5 @@
-import type { LayoutVariant, Lesson } from "../types";
+import type { LayoutVariant } from "../../lib/modules/keyboard/keyboard-types";
+import type { Lesson } from "../types";
 import { lessons as esLessons } from "./es";
 
 export const lessons: readonly Lesson[] = [...esLessons];

@@ -12,7 +12,7 @@
 // y define la variante por defecto.
 // ============================================================================
 
-import type { LayoutVariant } from "./types";
+import type { LayoutVariant } from "./keyboard-types";
 
 export interface LayoutVariantConfig {
   readonly variant: LayoutVariant;
@@ -74,7 +74,8 @@ export const US_DVORAK_INTL: LayoutVariantConfig = {
 export const LATAM_DVORAK_XKB: LayoutVariantConfig = {
   variant: "latam-dvorak-xkb",
   displayName: "Dvorak Latinoamérica (XKB)",
-  description: "Distribución Dvorak del sistema XKB de Linux para español latinoamericano.",
+  description:
+    "Distribución Dvorak del sistema XKB de Linux para español latinoamericano.",
   platforms: ["Linux (X11)", "Linux (Wayland/XKB)"],
   notes:
     "Letras iguales al Dvorak español (R en la fila guía, H en la superior). " +

@@ -7,7 +7,7 @@ import { withFallback } from "../server/fallback";
 import { LessonCard } from "../components/ui/lesson-card";
 import { ProgressBar } from "../components/ui/progress-bar";
 import { Keyboard } from "../components/ui/keyboard";
-import { LAYOUT_VARIANT_IDS, getLayoutDefinition } from "../data/layout-registry";
+import { LAYOUT_VARIANT_IDS, getLayoutDefinition } from "../lib/modules/keyboard/layout-registry";
 import { useLayoutVariant } from "../context/layout-context";
 import {
   DEFAULT_DESCRIPTION,

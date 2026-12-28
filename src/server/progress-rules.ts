@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { lessons } from "../data/lessons";
-import { MAX_ACCURACY, MAX_WPM } from "../data/limits";
+import { MAX_ACCURACY, MAX_WPM } from "../lib/modules/typing/typing-limits";
 
 // ===================================================================
 // Server-side rules for lesson progress.

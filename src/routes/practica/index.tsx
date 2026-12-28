@@ -1,11 +1,11 @@
 import { component$, useSignal, $, useComputed$ } from "@builder.io/qwik";
 import { Link, routeAction$, zod$, type DocumentHead } from "@builder.io/qwik-city";
 import { LuArrowLeft, LuQuote } from "@qwikest/icons/lucide";
-import { type TypingStats } from "../../data/types";
+import { type TypingStats } from "../../lib/modules/typing/typing-types";
 import { TypingArea } from "../../components/ui/typing-area";
 import { Keyboard } from "../../components/ui/keyboard";
 import { StatsBar } from "../../components/ui/stats-bar";
-import { getLayoutDefinition } from "../../data/layout-registry";
+import { getLayoutDefinition } from "../../lib/modules/keyboard/layout-registry";
 import { getRandomQuote, type Quote } from "../../data/quotes";
 import { progressService } from "../../server/progress.service";
 import { getSessionId } from "../../server/session";

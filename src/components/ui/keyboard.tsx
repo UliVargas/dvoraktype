@@ -1,9 +1,9 @@
 import { component$, useSignal, useOnDocument, $ } from "@builder.io/qwik";
-import { type KeyboardLayout } from "../../data/types";
+import { type KeyboardLayout } from "../../lib/modules/keyboard/keyboard-types";
 import {
   getKeyCodesForChar,
   getLayoutDefinition,
-} from "../../data/layout-registry";
+} from "../../lib/modules/keyboard/layout-registry";
 import { Keycap } from "./keycap";
 
 interface KeyboardProps {

@@ -1,6 +1,6 @@
 import { createDOM } from "@builder.io/qwik/testing";
 import { describe, expect, it } from "vitest";
-import type { CharState } from "../../data/types";
+import type { CharState } from "../../lib/modules/typing/typing-types";
 import { TypingChar } from "./typing-char";
 
 async function renderChar(char: string, state: CharState, isCurrent = false) {

@@ -22,8 +22,8 @@ import {
   exerciseBelongsToLesson,
   exerciseResultSchema,
 } from "../../../server/progress-rules";
-import { getLayoutDefinition } from "../../../data/layout-registry";
-import { type TypingStats } from "../../../data/types";
+import { getLayoutDefinition } from "../../../lib/modules/keyboard/layout-registry";
+import { type TypingStats } from "../../../lib/modules/typing/typing-types";
 import { TypingArea } from "../../../components/ui/typing-area";
 import { Keyboard } from "../../../components/ui/keyboard";
 import { ResultsDialog } from "../../../components/ui/results-dialog";

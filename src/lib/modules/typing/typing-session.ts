@@ -1,4 +1,4 @@
-import { type CharState, type TypingStats } from "../data/types";
+import { type CharState, type TypingStats } from "./typing-types";
 
 // ============================================================================
 // Núcleo del motor de escritura (sin dependencias de Qwik)

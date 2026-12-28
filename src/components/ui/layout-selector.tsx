@@ -10,8 +10,8 @@ import {
 import {
   LAYOUT_VARIANT_IDS,
   getLayoutDefinition,
-} from "../../data/layout-registry";
-import type { LayoutVariant } from "../../data/types";
+} from "../../lib/modules/keyboard/layout-registry";
+import type { LayoutVariant } from "../../lib/modules/keyboard/keyboard-types";
 
 /**
  * Index of the menu item that should receive focus for a navigation key, or
