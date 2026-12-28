@@ -1,22 +1,14 @@
 import { type CharState, type TypingStats } from "./typing-types";
 
-// ============================================================================
-// Núcleo del motor de escritura (sin dependencias de la interfaz)
-// ============================================================================
+// The typing engine, free of any interface.
 //
-// Métricas:
-// - El cronómetro arranca con la primera pulsación (startTime) y elapsedTime
-//   es el tiempo desde ese momento.
-// - WPM = (caracteres correctos / 5) / minutos transcurridos, redondeado.
-//   Una "palabra" son 5 caracteres, la convención estándar de mecanografía.
-// - Precisión = caracteres correctos / pulsaciones totales × 100, redondeada.
-//   Cada carácter erróneo cuenta como pulsación y no avanza el cursor: hay que
-//   teclear el carácter correcto para continuar (no hay retroceso).
-// - Errores = número de pulsaciones incorrectas.
+// - The clock starts with the first keystroke.
+// - WPM = (correct characters / 5) / minutes, rounded: a "word" is 5
+//   characters, the usual convention.
+// - Accuracy = correct characters / keystrokes × 100, rounded. A wrong one
+//   counts and doesn't move the cursor: only the right one goes on.
 //
-// Texto objetivo y entrada se normalizan a NFC, así "a" + U+0301 (NFD)
-// coincide con "á".
-// ============================================================================
+// Text and input are normalized to NFC, so "a" + U+0301 matches "á".
 
 export interface TypingSession {
   targetChars: string[];

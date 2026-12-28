@@ -15,7 +15,7 @@
   - `Dvorak Latinoamérica (XKB)`: La variante latinoamericana de Linux. Las letras son las mismas que en el Dvorak español; cambia la puntuación: `¿` y `¡` junto al 0, y los acentos (`´`) y la diéresis (`¨`) como teclas muertas a la derecha de la L.
 - **Lecciones Progresivas**: Ejercicios generados con palabras reales en español.
 - **Teclado en pantalla**: marca la siguiente tecla con el color de su dedo, y el Shift de la mano contraria cuando hace falta. Se puede ocultar.
-- **Práctica Libre**: Generador infinito de frases y citas célebres.
+- **Práctica Libre**: 170 frases de libros, películas y refranes, que no se repiten hasta haberlas visto todas.
 - **Buzón de Sugerencias**: Un sistema anónimo para recibir feedback de la comunidad directamente a la base de datos.
 - **Sincronización de Progreso**: Persistencia del aprendizaje vinculada a sesiones anónimas mediante cookies seguras.
 
@@ -95,11 +95,15 @@ El esquema vive en `src/lib/shared/server/database/schema.ts` y las migraciones 
 ### Tests
 
 ```bash
-pnpm test       # unitarios y de componentes
-pnpm test:e2e   # flujos completos en Chromium, sobre la build de producción
+make            # lista todos los comandos del proyecto
+make test       # unitarios y de componentes
+make coverage   # lo mismo, y falla si la cobertura baja del piso
+make e2e        # flujos completos en Chromium, sobre la build de producción
+make verify     # todo lo que comprueba la CI, menos la imagen de Docker
+make audit      # vulnerabilidades en las dependencias
 ```
 
-Los tests de base de datos y los E2E necesitan un Postgres desechable en `TEST_DATABASE_URL`. Sin esa variable, `pnpm test` omite los de base de datos y `pnpm test:e2e` no arranca:
+Los tests de base de datos y los E2E necesitan un Postgres desechable en `TEST_DATABASE_URL`. Sin esa variable, `make test` omite los de base de datos, `make coverage` puede quedar bajo el piso y `make e2e` no arranca:
 
 ```bash
 docker run --rm -d -p 127.0.0.1:55432:5432 -e POSTGRES_PASSWORD=pw postgres:16-alpine
@@ -113,7 +117,7 @@ pnpm exec playwright install chromium   # solo la primera vez
 
 1. Haz un *Fork* del proyecto.
 2. Crea una nueva rama (`git switch -c feature/nueva-leccion`).
-3. Haz tus cambios y *commits* (`git commit -m 'Añadida lección de acentos'`).
+3. Haz tus cambios y *commits* (`git commit -m 'feat: add an accents lesson'`). `pnpm install` instala un hook que exige [Conventional Commits](https://www.conventionalcommits.org/) en inglés, con 72 caracteres como máximo.
 4. Haz *push* a tu rama (`git push origin feature/nueva-leccion`).
 5. Abre un **Pull Request**.
 

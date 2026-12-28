@@ -44,9 +44,12 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm audit:deps
       - run: pnpm lint
+      - run: pnpm fmt.check
       - run: pnpm check
-      - run: pnpm test
+      - run: pnpm test:coverage
+      - run: pnpm test:scripts
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e

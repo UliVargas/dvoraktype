@@ -1,10 +1,8 @@
-// ===================================================================
 // Retrying database work at startup.
 // Only transient failures are retried: a database that is still booting or
 // briefly unreachable, or a migration that timed out waiting for a table
 // lock held by live traffic. Anything else (bad SQL, wrong password, a
 // failing migration) fails immediately.
-// ===================================================================
 
 const TRANSIENT_CODES = new Set([
   "ECONNREFUSED",
