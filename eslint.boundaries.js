@@ -31,7 +31,7 @@ const CONNECTION = {
     "Only repositories use the connection. Services take a TransactionRunner (transaction.ports).",
 };
 const COMPOSITION = {
-  group: ["**/composition"],
+  group: ["**/composition", "**/composition.*"],
   message:
     "Nobody builds or looks up its own dependencies: take them as parameters.",
 };
@@ -127,5 +127,11 @@ export default [
     [DATABASE_FILES],
   ),
   forbid([DATABASE_FILES], [MODULES, COMPOSITION]),
+  // Only the composition sees the adapters it wires
+  forbid(
+    ["src/lib/server/**/*.ts"],
+    [STORAGE, CONNECTION, REPOSITORY],
+    ["src/lib/server/composition.ts"],
+  ),
   forbid(["src/routes/**/*.{ts,tsx}"], [STORAGE, CONNECTION, REPOSITORY]),
 ];

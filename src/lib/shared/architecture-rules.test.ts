@@ -141,6 +141,18 @@ describe("architecture boundaries", () => {
       `import { executorOf } from "../../../shared/server/database/transaction";`,
     ],
     ["service", "the composition", SERVICE, COMPOSITION],
+    [
+      "service",
+      "the composition with its extension",
+      SERVICE,
+      `import { services } from "../../../server/composition.js";`,
+    ],
+    [
+      "server file",
+      "the connection",
+      "src/lib/server/errors.ts",
+      `import { db } from "../shared/server/database";`,
+    ],
     ["repository", "the composition", REPOSITORY, COMPOSITION],
     [
       "shared",
