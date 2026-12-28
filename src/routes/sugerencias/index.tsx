@@ -3,7 +3,7 @@ import { Form, routeAction$, zod$ } from "@builder.io/qwik-city";
 import type { DocumentHead } from "@builder.io/qwik-city";
 import { progressService } from "../../server/progress.service";
 import { feedbackLimiter } from "../../server/rate-limit";
-import { feedbackSchema, isHoneypotFilled } from "../../server/request-rules";
+import { feedbackSchema, isHoneypotFilled } from "../../lib/modules/feedback/schemas/feedback.schema";
 import { ensureRequestSessionId } from "../../server/session";
 import { Button } from "../../components/ui/button";
 import { Card } from "../../components/ui/card";

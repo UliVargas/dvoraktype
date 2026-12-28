@@ -22,7 +22,7 @@ import compression from "compression";
 import { closeDb, connectionString, pingDb } from "./db";
 import { runMigrations } from "./db/migrate";
 import { createHealthHandler } from "./server/health";
-import { clientIp, parseTrustedProxyHops, resolveOrigin } from "./server/request-rules";
+import { clientIp, parseTrustedProxyHops, resolveOrigin } from "./lib/shared/server/http/forwarded-headers";
 import { dbErrorCode, retryWithBackoff } from "./server/retry";
 import { createShutdown } from "./server/shutdown";
 

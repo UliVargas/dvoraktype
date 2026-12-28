@@ -6,7 +6,7 @@ import { TypingArea } from "../../components/ui/typing-area";
 import { Keyboard } from "../../components/ui/keyboard";
 import { StatsBar } from "../../components/ui/stats-bar";
 import { getLayoutDefinition } from "../../lib/modules/keyboard/layout-registry";
-import { getRandomQuote, type Quote } from "../../data/quotes";
+import { getRandomQuote, type Quote } from "../../lib/modules/practice/quotes";
 import { progressService } from "../../server/progress.service";
 import { getSessionId } from "../../server/session";
 import { saveErrorOf } from "../../components/ui/save-result";

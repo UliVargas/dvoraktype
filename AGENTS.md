@@ -36,12 +36,12 @@ Aplicación web en español para aprender mecanografía en teclado Dvorak (Espa�
 
 ## Arquitectura
 
-Destino, según `06-arquitectura.md` de la guía. Lo nuevo nace aquí; `src/server`, `src/data`, `src/db` y `src/components` se vacían durante la migración.
+Destino, según `06-arquitectura.md` de la guía. Lo nuevo nace aquí. Las reglas puras y los esquemas ya están en los módulos; `src/server` y `src/db` se vacían en la fase 3, y `src/components`, `src/hooks` y `src/context` en la 4.
 
 ```text
 src/lib/
   modules/<módulo>/     lessons, practice, typing, keyboard, feedback, visitors
-    <módulo>-rules.ts   en la raíz, solo reglas puras
+    *.ts                en la raíz, solo reglas puras, tipos y contenido
     components/         presentacionales, en PascalCase
     schemas/            validación de entrada
     server/             <módulo>.service | ports | repository | filters | entity | mapper | controller

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import legacyKeyCodes from "./__fixtures__/legacy-key-codes.json";
 import { lessons } from "../lessons/lesson-catalog";
-import { quotesEs } from "../../../data/quotes";
-import { commonWordsEn, commonWordsEs } from "../../../data/words";
+import { quotesEs } from "../practice/quotes";
+import { commonWordsEn, commonWordsEs } from "../practice/words";
 import {
   DEFAULT_LAYOUT,
   LAYOUT_VARIANT_IDS,
