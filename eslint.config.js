@@ -1,76 +1,47 @@
 import js from "@eslint/js";
+import svelte from "eslint-plugin-svelte";
+import { defineConfig, globalIgnores } from "eslint/config";
 import globals from "globals";
 import tseslint from "typescript-eslint";
-import { globalIgnores } from "eslint/config";
-import { qwikEslint9Plugin } from "eslint-plugin-qwik";
 import boundaries from "./eslint.boundaries.js";
 
-const ignores = [
-  "**/*.log",
-  "**/.DS_Store",
-  "**/*.",
-  ".vscode/settings.json",
-  "**/.history",
-  "**/.yarn",
-  "**/bazel-*",
-  "**/bazel-bin",
-  "**/bazel-out",
-  "**/bazel-qwik",
-  "**/bazel-testlogs",
-  "**/dist",
-  "**/dist-dev",
-  "**/lib-types",
-  "**/etc",
-  "**/external",
-  "**/node_modules",
-  "**/temp",
-  "**/tsc-out",
-  "**/tsdoc-metadata.json",
-  "**/target",
-  "**/output",
-  "**/rollup.config.js",
-  "**/build",
-  "**/.cache",
-  "**/.vscode",
-  "**/.rollup.cache",
-  "**/dist",
-  "**/tsconfig.tsbuildinfo",
-  "**/vite.config.ts",
-  "**/*.spec.tsx",
-  "**/*.spec.ts",
-  "**/.netlify",
-  "**/pnpm-lock.yaml",
-  "**/package-lock.json",
-  "**/yarn.lock",
-  // Build output. Anchored to the root: src/lib holds server source code
-  "server",
-  "lib",
-  "eslint.config.js",
-];
-
-export default tseslint.config(
-  globalIgnores(ignores),
+export default defineConfig(
+  globalIgnores([
+    // Build output. Anchored to the root: src/lib holds server source code
+    "build",
+    ".svelte-kit",
+    "*.config.{js,ts}",
+    "eslint.boundaries.js",
+  ]),
   js.configs.recommended,
   tseslint.configs.recommended,
-  qwikEslint9Plugin.configs.recommended,
+  svelte.configs.recommended,
   {
     languageOptions: {
-      globals: {
-        ...globals.browser,
-        ...globals.node,
-        ...globals.es2021,
-        ...globals.serviceworker,
-      },
+      globals: { ...globals.browser, ...globals.node },
       parserOptions: {
         projectService: true,
+        extraFileExtensions: [".svelte"],
         tsconfigRootDir: import.meta.dirname,
       },
     },
   },
   {
+    files: ["**/*.svelte", "**/*.svelte.ts"],
+    languageOptions: { parserOptions: { parser: tseslint.parser } },
+  },
+  {
     rules: {
-      "@typescript-eslint/no-explicit-any": "off",
+      // TypeScript already reports undefined names
+      "no-undef": "off",
+      // No base path: internal links are plain, as in the served HTML
+      "svelte/no-navigation-without-resolve": "off",
     },
+  },
+  {
+    // Playwright reads a fixture's dependencies from its destructured argument
+    files: ["e2e/**/*.ts"],
+    rules: { "no-empty-pattern": "off" },
   },
   ...boundaries,
 );

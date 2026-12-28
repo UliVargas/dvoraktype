@@ -6,8 +6,6 @@
 
 const FRAMEWORK = {
   group: [
-    "@builder.io/**",
-    "@qwik.dev/**",
     "@sveltejs/**",
     "svelte",
     "svelte/**",
@@ -73,14 +71,14 @@ const MODULES = {
   message: "shared/ is technical only and never imports a business module.",
 };
 
-const TESTS = ["**/*.test.{ts,tsx}"];
+const TESTS = ["**/*.test.ts"];
 const MODULE = "src/lib/modules/*";
 const SERVER_FILES = `${MODULE}/server/**/*.ts`;
 const CONTROLLER_FILES = `${MODULE}/server/**/*.controller.ts`;
 // Filters turn a query into an ORM filter for their repository
 const REPOSITORY_FILES = `${MODULE}/server/**/*.{repository,filters}.ts`;
 const CLIENT_FILES = `${MODULE}/client/**/*.ts`;
-const COMPONENT_FILES = `${MODULE}/components/**/*.{ts,tsx}`;
+const COMPONENT_FILES = `${MODULE}/components/**/*.{ts,svelte}`;
 const DATABASE_FILES = "src/lib/shared/server/database/**/*.ts";
 
 const forbid = (files, patterns, ignores = []) => ({
@@ -91,10 +89,28 @@ const forbid = (files, patterns, ignores = []) => ({
   },
 });
 
+// The rule above only sees static imports, so an import() could cross any
+// boundary. Third-party packages loaded on demand are listed here.
+const LAZY_PACKAGES = ["canvas-confetti"];
+
 export default [
+  {
+    files: ["src/**/*.{ts,svelte}"],
+    ignores: TESTS,
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: `ImportExpression${LAZY_PACKAGES.map((name) => `:not([source.value="${name}"])`).join("")}`,
+          message:
+            "Import statically, so the boundary rules can check it; or add the package to LAZY_PACKAGES.",
+        },
+      ],
+    },
+  },
   // Pure rules and schemas: whatever isn't in the other folders
   forbid(
-    [`${MODULE}/**/*.{ts,tsx}`],
+    [`${MODULE}/**/*.{ts,svelte}`],
     [FRAMEWORK, STORAGE, CONNECTION, SERVER, CLIENT],
     [SERVER_FILES, CLIENT_FILES, COMPONENT_FILES],
   ),
@@ -122,7 +138,7 @@ export default [
   forbid([CLIENT_FILES], [STORAGE, CONNECTION, SERVER]),
   forbid([COMPONENT_FILES], [STORAGE, CONNECTION, SERVER, CLIENT]),
   forbid(
-    ["src/lib/shared/**/*.{ts,tsx}"],
+    ["src/lib/shared/**/*.{ts,svelte}"],
     [MODULES, COMPOSITION, STORAGE, CONNECTION],
     [DATABASE_FILES],
   ),
@@ -133,5 +149,5 @@ export default [
     [STORAGE, CONNECTION, REPOSITORY],
     ["src/lib/server/composition.ts"],
   ),
-  forbid(["src/routes/**/*.{ts,tsx}"], [STORAGE, CONNECTION, REPOSITORY]),
+  forbid(["src/routes/**/*.{ts,svelte}"], [STORAGE, CONNECTION, REPOSITORY]),
 ];

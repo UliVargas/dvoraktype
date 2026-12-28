@@ -5,8 +5,9 @@ import { describe, expect, it } from "vitest";
 // that stops applying fails here instead of passing silently.
 
 const RULE = "@typescript-eslint/no-restricted-imports";
+const DYNAMIC_RULE = "no-restricted-syntax";
 const eslint = new ESLint({
-  ruleFilter: ({ ruleId }) => ruleId === RULE,
+  ruleFilter: ({ ruleId }) => ruleId === RULE || ruleId === DYNAMIC_RULE,
   // The sample files don't exist, so they belong to no TypeScript project
   overrideConfig: {
     languageOptions: { parserOptions: { projectService: false } },
@@ -14,9 +15,12 @@ const eslint = new ESLint({
 });
 
 async function isAllowed(filePath: string, code: string): Promise<boolean> {
-  const [result] = await eslint.lintText(code, { filePath, warnIgnored: true });
+  const text = filePath.endsWith(".svelte")
+    ? `<script lang="ts">\n${code}\n</script>`
+    : code;
+  const [result] = await eslint.lintText(text, { filePath, warnIgnored: true });
   const unexpected = result.messages.filter(
-    (message) => message.ruleId !== RULE,
+    ({ ruleId }) => ruleId !== RULE && ruleId !== DYNAMIC_RULE,
   );
   // An ignored file or a parse error would otherwise look like allowed code
   if (unexpected.length > 0)
@@ -33,16 +37,19 @@ const SERVICE = `${MODULE}/server/demo.service.ts`;
 const CONTROLLER = `${MODULE}/server/demo.controller.ts`;
 const REPOSITORY = `${MODULE}/server/demo.repository.ts`;
 const CLIENT = `${MODULE}/client/demo.http.ts`;
-const COMPONENT = `${MODULE}/components/Demo.tsx`;
+const COMPONENT = `${MODULE}/components/Demo.svelte`;
 const SHARED = "src/lib/shared/server/demo.ts";
-const ROUTE = "src/routes/demo/index.tsx";
+const ROUTE = "src/routes/demo/+page.server.ts";
+const PAGE = "src/routes/demo/+page.svelte";
+const STORE = `${MODULE}/client/demo.svelte.ts`;
+const SHARED_COMPONENT = "src/lib/shared/components/ui/Demo.svelte";
 
 const ORM = `import { eq } from "drizzle-orm";`;
 const ORM_TYPE = `import type { PgTransaction } from "drizzle-orm/pg-core";`;
 const DRIVER = `import postgres from "postgres";`;
 const DATABASE = `import { db } from "../../../shared/server/database";`;
 const COMPOSITION = `import { services } from "../../../server/composition";`;
-const QWIK = `import { $ } from "@builder.io/qwik";`;
+const SVELTE = `import { onMount } from "svelte";`;
 const SVELTEKIT = `import { error } from "@sveltejs/kit";`;
 const OWN_REPOSITORY = `import { makeDemoRepository } from "./demo.repository";`;
 const OTHER_SERVICE = `import { makeOtherService } from "../../other/server/other.service";`;
@@ -53,7 +60,7 @@ describe("architecture boundaries", () => {
     ["service", "the ORM", SERVICE, ORM],
     ["service", "the driver", SERVICE, DRIVER],
     ["service", "the connection", SERVICE, DATABASE],
-    ["service", "Qwik", SERVICE, QWIK],
+    ["service", "Svelte", SERVICE, SVELTE],
     ["service", "SvelteKit", SERVICE, SVELTEKIT],
     ["service", "its concrete repository", SERVICE, OWN_REPOSITORY],
     ["service", "another module's service", SERVICE, OTHER_SERVICE],
@@ -67,7 +74,7 @@ describe("architecture boundaries", () => {
       `import { makeDemoService } from "./demo.service";`,
     ],
     ["repository", "another module's repository", REPOSITORY, OTHER_REPOSITORY],
-    ["pure rule", "a framework", RULES, QWIK],
+    ["pure rule", "a framework", RULES, SVELTE],
     ["pure rule", "the ORM", RULES, ORM],
     [
       "pure rule",
@@ -132,7 +139,7 @@ describe("architecture boundaries", () => {
       "service",
       "another module through the alias",
       SERVICE,
-      `import { x } from "$lib/modules/other/server";`,
+      `import { x } from "#lib/modules/other/server/other.service.ts";`,
     ],
     [
       "service",
@@ -194,6 +201,48 @@ describe("architecture boundaries", () => {
       "src/lib/shared/server/http/demo.ts",
       `import { db } from "../database";`,
     ],
+    [
+      "page",
+      "a repository",
+      PAGE,
+      `import { x } from "#lib/modules/demo/server/demo.repository.ts";`,
+    ],
+    [
+      "page",
+      "the connection",
+      PAGE,
+      `import { db } from "#lib/shared/server/database/index.ts";`,
+    ],
+    [
+      "component",
+      "another module's server through the alias",
+      COMPONENT,
+      `import { x } from "#lib/modules/other/server/other.service.ts";`,
+    ],
+    [
+      "browser store",
+      "server code",
+      STORE,
+      `import { x } from "../server/demo.service";`,
+    ],
+    [
+      "shared component",
+      "a module",
+      SHARED_COMPONENT,
+      `import Demo from "../../../modules/demo/components/Demo.svelte";`,
+    ],
+    [
+      "pure rule",
+      "the ORM dynamically",
+      RULES,
+      `export const load = () => import("drizzle-orm");`,
+    ],
+    [
+      "page",
+      "server code dynamically",
+      PAGE,
+      `const load = () => import("#lib/server/composition.ts");`,
+    ],
   ])("a %s can't import %s", async (_from, _what, filePath, code) => {
     expect(await isAllowed(filePath, code)).toBe(false);
   });
@@ -245,7 +294,7 @@ describe("architecture boundaries", () => {
       "component",
       "the UI framework and pure rules",
       COMPONENT,
-      `${QWIK}\nimport { demoRule } from "../demo-rules";`,
+      `${SVELTE}\nimport { demoRule } from "../demo-rules";`,
     ],
     [
       "component",
@@ -278,6 +327,18 @@ describe("architecture boundaries", () => {
       "the ORM and the driver",
       "src/lib/shared/server/database/index.ts",
       `${ORM}\n${DRIVER}`,
+    ],
+    [
+      "page",
+      "stores and components of its modules",
+      PAGE,
+      `import { x } from "#lib/modules/demo/client/demo.svelte.ts";\nimport Demo from "#lib/modules/demo/components/Demo.svelte";`,
+    ],
+    [
+      "page",
+      "a listed package on demand",
+      PAGE,
+      `const load = () => import("canvas-confetti");`,
     ],
   ])("a %s can import %s", async (_from, _what, filePath, code) => {
     expect(await isAllowed(filePath, code)).toBe(true);
