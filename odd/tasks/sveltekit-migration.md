@@ -1,0 +1,34 @@
+# Architecture migration and move to SvelteKit
+
+Objective: adopt the `guia-desarrollo` architecture and replace Qwik with SvelteKit without losing anyone's progress.
+Branch: refactor/sveltekit-migration. Delivery: work-unit commits, merged to main on request (no PRs; a push to main deploys). Runners: vitest, Playwright.
+Authorized so far: phases 0 and 1 (L1). Phases 2-5 are planned, not started.
+
+## Specs
+
+- S1. "La lección en progreso no se lee en modo oscuro": the in-progress lesson card's title and description reach 4.5:1 in light and dark themes.
+- S2. "En el teléfono no se alcanzan las teclas izquierdas del teclado de las lecciones": at 390 px every key can be scrolled into view in lessons and in free practice, with a single scroller.
+- S3. "Práctica libre muestra 100 % de precisión cuando es 0 %": the live stats show 0% after only wrong keystrokes.
+- S4. "Al ventanal de resultados le faltan 32 px abajo, y un icono mide 0 px": the overlay covers the whole viewport and the four stat icons keep their size.
+- S5. "`AGENTS.md`, arreglar ESLint, reglas de límites y pruebas E2E de los flujos actuales". ESLint checks `src/server` and any `server/` or `lib/` folder under `src`.
+- S6. "Un import prohibido hace fallar el lint": the guide's dependency rule is enforced on `src/lib/modules` and `src/lib/shared`, and a test proves it with sample code.
+- S7. E2E tests describe behavior through roles, URLs and cookies, so the same suite can judge the SvelteKit port. They cover the contracts that must not change: the `sessionId` cookie, the URLs with their trailing slash, page metadata, `/health`, `/api/layout` and CSRF.
+- S8 (phases 2-5, needs a go-ahead). Target: `src/lib/modules/{lessons,practice,typing,keyboard,feedback,visitors}` and `src/lib/shared`. Order: domain, server (feedback first, lessons last), SvelteKit port, cut-over with a rollback image.
+
+## Tasks
+
+- [x] T1 (S1-S4, S7) inline: Playwright on the production build; one failing test per bug, then the fixes.
+- [ ] T2 (S5, S6) inline: ESLint ignores, boundary rules and their test.
+- [ ] T3 (S7) inline: E2E for current flows and contracts, and the CI step.
+- [ ] T4 (S5) inline: AGENTS.md, CLAUDE.md, README.
+- [ ] T5 (S8) phase 2, domain. Not authorized yet.
+- [ ] T6 (S8) phase 3, server. Not authorized yet.
+- [ ] T7 (S8) phase 4, SvelteKit port. Not authorized yet.
+- [ ] T8 (S8) phase 5, cut-over. Not authorized yet.
+
+## Log
+
+- L1 (2026-12-27): "Sí, apruebo SvelteKit, empieza por las fases 0 y 1"
+- L2: decision: modules go to `src/lib/` from phase 2 on, SvelteKit's own location, so files move only once.
+- L3: T1 RED on the production build: title contrast 1.06 (dark) and "En Progreso" badge 1.92 (light); "Tab" key at x = -55 on a 390 px phone, in lessons and practice; "0%" never shown; backdrop bottom 688 of 720. GREEN: 6 of 6, stable over 3 runs of 24. The badges now use dark text in both states. The stat bar picks 2 or 4 columns from its own width.
+- L4: found, not fixed: on a cold load the first keystroke can be lost. `TypingArea` clears its input in a visible task that may run after the user has started typing. It predates this work (1 failure in 72 runs). The SvelteKit port must not repeat it; E2E waits for the network to be idle meanwhile.

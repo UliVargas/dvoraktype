@@ -47,11 +47,20 @@ export const useLessonState = routeLoader$(async (requestEvent) => {
   // A locked lesson still renders (title, theory, how to unlock it) so the
   // page can be indexed and shared; only practising and saving need the unlock
   if (!unlocked) {
-    return { locked: true, nextExerciseIndex: 0, completedExercises: [] as string[], isComplete: false };
+    return {
+      locked: true,
+      nextExerciseIndex: 0,
+      completedExercises: [] as string[],
+      isComplete: false,
+    };
   }
   const state = await withFallback(
     () => progressService.getLessonState(sessionId, lessonId),
-    { nextExerciseIndex: 0, completedExercises: [] as string[], isComplete: false },
+    {
+      nextExerciseIndex: 0,
+      completedExercises: [] as string[],
+      isComplete: false,
+    },
     "Loading the lesson state",
   );
   return { locked: false, ...state };
@@ -66,35 +75,35 @@ export const useLessonData = routeLoader$((requestEvent) => {
   return lesson;
 });
 
-export const useSaveExercise = routeAction$(
-  async (data, requestEvent) => {
-    const sessionId = getSessionId(requestEvent.cookie);
-    if (!sessionId) return { success: false };
+export const useSaveExercise = routeAction$(async (data, requestEvent) => {
+  const sessionId = getSessionId(requestEvent.cookie);
+  if (!sessionId) return { success: false };
 
-    // Database failures are logged and returned as a JSON 503: a thrown error
-    // becomes an HTML 500 that Qwik's client handles by navigating away, so
-    // the page could never tell the user the result wasn't saved.
-    try {
-      if (!(await progressService.isLessonUnlocked(sessionId, data.lessonId))) {
-        return requestEvent.fail(403, { message: "Lesson is locked" });
-      }
-      if (!exerciseBelongsToLesson(data.lessonId, data.exerciseId)) {
-        return requestEvent.fail(400, { message: "Unknown lesson or exercise" });
-      }
-      await progressService.saveExerciseResult(
-        sessionId,
-        data.lessonId,
-        data.exerciseId,
-        { wpm: data.wpm, accuracy: data.accuracy },
-      );
-      return { success: true };
-    } catch (error) {
-      console.error("Saving an exercise result failed", error);
-      return requestEvent.fail(503, { message: "No se pudo guardar el resultado. Inténtalo de nuevo en unos minutos." });
+  // Database failures are logged and returned as a JSON 503: a thrown error
+  // becomes an HTML 500 that Qwik's client handles by navigating away, so
+  // the page could never tell the user the result wasn't saved.
+  try {
+    if (!(await progressService.isLessonUnlocked(sessionId, data.lessonId))) {
+      return requestEvent.fail(403, { message: "Lesson is locked" });
     }
-  },
-  zod$(exerciseResultSchema),
-);
+    if (!exerciseBelongsToLesson(data.lessonId, data.exerciseId)) {
+      return requestEvent.fail(400, { message: "Unknown lesson or exercise" });
+    }
+    await progressService.saveExerciseResult(
+      sessionId,
+      data.lessonId,
+      data.exerciseId,
+      { wpm: data.wpm, accuracy: data.accuracy },
+    );
+    return { success: true };
+  } catch (error) {
+    console.error("Saving an exercise result failed", error);
+    return requestEvent.fail(503, {
+      message:
+        "No se pudo guardar el resultado. Inténtalo de nuevo en unos minutos.",
+    });
+  }
+}, zod$(exerciseResultSchema));
 
 export default component$(() => {
   const nav = useNavigate();
@@ -215,105 +224,108 @@ export default component$(() => {
     : false;
 
   return (
-    <div class="w-full space-y-8 animate-fade-in pb-12">
-      <div class="flex items-center justify-between mb-4">
-        <Link
-          href="/"
-          class="flex items-center gap-2 text-surface-dark/70 hover:text-primary font-bold"
-        >
-          <LuArrowLeft class="w-5 h-5" />
-          Volver a Lecciones
-        </Link>
-        <div class="text-right">
-          <h1 class="text-2xl font-black">{lesson.value.title}</h1>
-          {!lessonState.value.locked && (
-            <p class="text-sm font-medium opacity-70">
-              Ejercicio {currentExerciseIndex.value + 1} de{" "}
-              {lesson.value.exercises.length}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div class="bg-surface-card border-2 border-border p-4 rounded-brutal-sm shadow-brutal-sm text-surface-dark/80 text-sm leading-relaxed mb-6">
-        <p>
-          <strong>Teoría:</strong> {lesson.value.description}
-        </p>
-      </div>
-
-      <div class="flex gap-4 mb-4 text-sm font-bold uppercase tracking-wider text-surface-dark/60">
-        <span class="flex items-center gap-1">
-          Meta WPM:{" "}
-          <span class="text-primary">{lesson.value.requiredWpm}</span>
-        </span>
-        <span class="flex items-center gap-1">
-          Meta Precisión:{" "}
-          <span class="text-primary">{lesson.value.requiredAccuracy}%</span>
-        </span>
-      </div>
-
-      {lessonState.value.locked ? (
-        <div class="brutal-card bg-surface-card p-6 space-y-4">
-          <p class="font-bold">Esta lección está bloqueada.</p>
-          <p class="text-surface-dark/80">
-            Completa la lección anterior para desbloquearla.
-          </p>
-          {previousLesson && (
-            <Link
-              href={`/leccion/${previousLesson.id}/`}
-              class="inline-block font-bold text-primary underline"
-            >
-              Ir a «{previousLesson.title}»
-            </Link>
-          )}
-        </div>
-      ) : (
-        <>
-          <TypingArea
-            targetText={currentExercise.value.content}
-            onComplete$={handleComplete}
-            resetKey={resetKey.value}
-            currentIndexSignal={currentTypingIndex}
-          />
-
-          {showResults.value && currentStats.value && (
-            <ResultsDialog
-              passed={passedCurrent}
-              stats={currentStats.value}
-              nextLabel={
-                currentExerciseIndex.value < lesson.value.exercises.length - 1
-                  ? "Siguiente"
-                  : "Completar"
-              }
-              saveError={saveError.value}
-              onRetry$={handleRetry}
-              onNext$={handleNext}
-            />
-          )}
-
-          <div
-            class={`mt-8 transition-opacity duration-300 ${showResults.value ? "opacity-30" : "opacity-100"}`}
+    <>
+      <div class="w-full space-y-8 animate-fade-in pb-12">
+        <div class="flex items-center justify-between mb-4">
+          <Link
+            href="/"
+            class="flex items-center gap-2 text-surface-dark/70 hover:text-primary font-bold"
           >
-            <div class="flex items-center justify-between mb-2 px-2">
-              <div class="text-sm font-bold text-surface-dark/60 uppercase tracking-widest flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-state-success animate-pulse"></span>
-                {getLayoutDefinition(layoutVariant.value).layout.name}
-              </div>
-            </div>
-            <div class="brutal-card bg-surface p-4 sm:p-6 overflow-x-auto custom-scrollbar flex justify-center">
-              <div class="min-w-162.5">
-                <Keyboard
-                  layout={getLayoutDefinition(layoutVariant.value).layout}
-                  targetChar={
-                    currentExercise.value.content[currentTypingIndex.value]
-                  }
-                />
-              </div>
-            </div>
+            <LuArrowLeft class="w-5 h-5" />
+            Volver a Lecciones
+          </Link>
+          <div class="text-right">
+            <h1 class="text-2xl font-black">{lesson.value.title}</h1>
+            {!lessonState.value.locked && (
+              <p class="text-sm font-medium opacity-70">
+                Ejercicio {currentExerciseIndex.value + 1} de{" "}
+                {lesson.value.exercises.length}
+              </p>
+            )}
           </div>
-        </>
+        </div>
+
+        <div class="bg-surface-card border-2 border-border p-4 rounded-brutal-sm shadow-brutal-sm text-surface-dark/80 text-sm leading-relaxed mb-6">
+          <p>
+            <strong>Teoría:</strong> {lesson.value.description}
+          </p>
+        </div>
+
+        <div class="flex gap-4 mb-4 text-sm font-bold uppercase tracking-wider text-surface-dark/60">
+          <span class="flex items-center gap-1">
+            Meta WPM:{" "}
+            <span class="text-primary">{lesson.value.requiredWpm}</span>
+          </span>
+          <span class="flex items-center gap-1">
+            Meta Precisión:{" "}
+            <span class="text-primary">{lesson.value.requiredAccuracy}%</span>
+          </span>
+        </div>
+
+        {lessonState.value.locked ? (
+          <div class="brutal-card bg-surface-card p-6 space-y-4">
+            <p class="font-bold">Esta lección está bloqueada.</p>
+            <p class="text-surface-dark/80">
+              Completa la lección anterior para desbloquearla.
+            </p>
+            {previousLesson && (
+              <Link
+                href={`/leccion/${previousLesson.id}/`}
+                class="inline-block font-bold text-primary underline"
+              >
+                Ir a «{previousLesson.title}»
+              </Link>
+            )}
+          </div>
+        ) : (
+          <>
+            <TypingArea
+              targetText={currentExercise.value.content}
+              onComplete$={handleComplete}
+              resetKey={resetKey.value}
+              currentIndexSignal={currentTypingIndex}
+            />
+
+            <div
+              class={`mt-8 transition-opacity duration-300 ${showResults.value ? "opacity-30" : "opacity-100"}`}
+            >
+              <div class="flex items-center justify-between mb-2 px-2">
+                <div class="text-sm font-bold text-surface-dark/60 uppercase tracking-widest flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-state-success animate-pulse"></span>
+                  {getLayoutDefinition(layoutVariant.value).layout.name}
+                </div>
+              </div>
+              <div class="brutal-card bg-surface p-4 sm:p-6 flex justify-center">
+                <div class="min-w-0">
+                  <Keyboard
+                    layout={getLayoutDefinition(layoutVariant.value).layout}
+                    targetChar={
+                      currentExercise.value.content[currentTypingIndex.value]
+                    }
+                  />
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Outside the spaced column: its margins would shorten the backdrop */}
+      {showResults.value && currentStats.value && (
+        <ResultsDialog
+          passed={passedCurrent}
+          stats={currentStats.value}
+          nextLabel={
+            currentExerciseIndex.value < lesson.value.exercises.length - 1
+              ? "Siguiente"
+              : "Completar"
+          }
+          saveError={saveError.value}
+          onRetry$={handleRetry}
+          onNext$={handleNext}
+        />
       )}
-    </div>
+    </>
   );
 });
 

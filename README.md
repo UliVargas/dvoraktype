@@ -94,10 +94,17 @@ El esquema vive en `src/db/schema.ts` y las migraciones versionadas en `drizzle/
 ### Tests
 
 ```bash
-pnpm test   # unitarios y de componentes
+pnpm test       # unitarios y de componentes
+pnpm test:e2e   # flujos completos en Chromium, sobre la build de producción
 ```
 
-Los tests de base de datos se ejecutan si defines `TEST_DATABASE_URL` (por ejemplo, un Postgres desechable con Docker); en CI siempre se ejecutan.
+Los tests de base de datos y los E2E necesitan un Postgres desechable en `TEST_DATABASE_URL`. Sin esa variable, `pnpm test` omite los de base de datos y `pnpm test:e2e` no arranca:
+
+```bash
+docker run --rm -d -p 127.0.0.1:55432:5432 -e POSTGRES_PASSWORD=pw postgres:16-alpine
+export TEST_DATABASE_URL=postgres://postgres:pw@127.0.0.1:55432/postgres
+pnpm exec playwright install chromium   # solo la primera vez
+```
 
 ## 🤝 Contribuciones
 

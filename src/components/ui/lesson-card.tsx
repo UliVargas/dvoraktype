@@ -28,7 +28,7 @@ export const LessonCard = component$<LessonCardProps>((props) => {
     available:
       "border-2 border-border bg-surface-card shadow-brutal hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-brutal-sm active:translate-x-1 active:translate-y-1 active:shadow-brutal-pressed cursor-pointer",
     "in-progress":
-      "border-2 border-[#eab308] bg-[#fefce8] shadow-brutal hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-brutal-sm active:translate-x-1 active:translate-y-1 active:shadow-brutal-pressed cursor-pointer",
+      "border-2 border-state-warning bg-state-warning/15 shadow-brutal hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-brutal-sm active:translate-x-1 active:translate-y-1 active:shadow-brutal-pressed cursor-pointer",
     completed:
       "border-2 border-state-success bg-state-correct/20 shadow-brutal hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-brutal-sm active:translate-x-1 active:translate-y-1 active:shadow-brutal-pressed cursor-pointer",
   };
@@ -48,12 +48,12 @@ export const LessonCard = component$<LessonCardProps>((props) => {
         </div>
       )}
       {isInProgress && (
-        <div class="absolute -top-2 -right-2 bg-[#eab308] text-white border-2 border-border text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-brutal-sm shadow-brutal rotate-3 z-10">
+        <div class="absolute -top-2 -right-2 bg-state-warning text-primary-foreground border-2 border-border text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-brutal-sm shadow-brutal rotate-3 z-10">
           En Progreso
         </div>
       )}
       {isCompleted && (
-        <div class="absolute -top-2 -right-2 bg-state-success text-white border-2 border-border text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-brutal-sm shadow-brutal rotate-3 z-10">
+        <div class="absolute -top-2 -right-2 bg-state-success text-primary-foreground border-2 border-border text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-brutal-sm shadow-brutal rotate-3 z-10">
           Completado
         </div>
       )}

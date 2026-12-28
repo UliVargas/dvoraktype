@@ -106,7 +106,7 @@ export default component$(() => {
       <div class="mt-8">
         <StatsBar
           wpm={currentStats.value?.wpm || 0}
-          accuracy={currentStats.value?.accuracy || 100}
+          accuracy={currentStats.value?.accuracy ?? 100}
           errors={currentStats.value?.errorChars || 0}
           elapsed={currentStats.value?.elapsedTime || 0}
         />
@@ -127,8 +127,8 @@ export default component$(() => {
             {currentLayout.value.name}
           </div>
         </div>
-        <div class="brutal-card bg-surface p-4 sm:p-6 overflow-x-auto custom-scrollbar flex justify-center">
-          <div class="min-w-162.5">
+        <div class="brutal-card bg-surface p-4 sm:p-6 flex justify-center">
+          <div class="min-w-0">
             <Keyboard
               layout={currentLayout.value}
               targetChar={
