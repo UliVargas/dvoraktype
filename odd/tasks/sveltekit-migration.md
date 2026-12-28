@@ -43,7 +43,7 @@ Authorized so far: phases 0-3 (live since L22) and phase 4 (L23, L29). Phase 5 i
 - [x] T7e (S11) inline: feedback page and error page. Commits: fa4e4f7.
 - [x] T7f (S6, S11) inline: lint `.svelte` files with the same boundaries; Docker, CI, README and AGENTS.md. Commits: 0833692, 593ca8e.
 - [x] T7h (S14) inline: Node and packages on patched versions. Commit: 219f7ba. Risk: item 5.
-- [ ] T7g (S11-S13) independent verification, corrections, then ask before merging.
+- [x] T7g (S11-S13) independent verification, corrections, then ask before merging. Commits: 8d5689d and the fixes after it. Merge pending on the user.
 - [ ] T8 (S8) phase 5, cut-over. Not authorized yet.
 
 ## Log
@@ -91,3 +91,6 @@ Authorized so far: phases 0-3 (live since L22) and phase 4 (L23, L29). Phase 5 i
 - L38: known and left as they are: in the typing area Tab doesn't move the focus, so "Ocultar teclado" can't be reached with the keyboard alone from there; the cursor blinks with reduced motion; a layout changed in one tab needs a reload in the others. The first two come from the Qwik app. The server listens on IPv4 only.
 - L39: native review: the whole branch exceeds the review size limit (lens_context_budget_exceeded), so it has to go in slices.
 - L40: recheck of L37: the four are fixed. Its last remark is fixed too: a save that fails after pressing "Completar" shows its alert before the button leads anywhere (test RED, then GREEN). 349 unit and 55 E2E tests pass.
+- L41: native review of the final code in slices, in a separate worktree, since removed. Server, sessions, saving and delivery (39 files; risk, resilience, reliability): approved and acknowledged. Typing, lessons and pages (29 files; resilience, reliability): approved and acknowledged. Not reviewed natively: keyboard, layout and lint rules, the removal of the Qwik files, docs and lockfile (medium or passive), and the fixes made after each approval.
+- L42: observations of those reviews, fixed: forms work without a proxy (they got 403), a hung database is waited for once in a lesson, "Siguiente" also reports a failed save before moving on (RED, then GREEN), and failing to load the confetti is ignored. Left: `[ip-diagnostic]` still logs IPs until the user confirms the header, and the server no longer compresses HTML, which Cloudflare does in front.
+- L43: final state: 349 unit and 56 E2E tests, types and lint pass; `pnpm audit` clean. Next: the user decides the merge, which is also the cut-over (T8), because a push to main deploys.
