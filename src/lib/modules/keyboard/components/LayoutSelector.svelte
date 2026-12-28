@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import { nextMenuIndex } from "../../../shared/menu-navigation";
   import type { LayoutVariant } from "../keyboard-types";
   import { LAYOUT_VARIANT_IDS, getLayoutDefinition } from "../layout-registry";
@@ -74,7 +75,7 @@
   >
     <span class="hidden sm:inline">{definition.layout.name}</span>
     <span class="sm:hidden">{definition.menuLabel.replace("Dvorak ", "")}</span>
-    <span class="text-[10px] ml-2 opacity-70" aria-hidden="true">▼</span>
+    <ChevronDown class="w-4 h-4 ml-1.5 shrink-0" aria-hidden="true" />
   </button>
 
   {#if isOpen}

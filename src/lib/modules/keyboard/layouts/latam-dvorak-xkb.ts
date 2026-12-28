@@ -1,17 +1,5 @@
-// ---------------------------------------------------------------------------
-// Distribución Dvorak Latinoamericana (XKB)
-// Fuente: xkeyboard-config, symbols/latam, variante "dvorak"
-//   ("Spanish (Latin American, Dvorak)"), commit b86177c2 (2023-07-04).
-//
-// Es idéntica al Dvorak español salvo seis teclas de puntuación, así que se
-// deriva de él y solo se sobrescriben esas teclas (mismos dedos y posiciones):
-// - Backquote:    | °   (ES: º ª)
-// - Digit3 Shift: #     (ES: ·)
-// - Equal:        ¿ ¡   (ES: ¡ ¿)
-// - BracketLeft:  ´ ¨   teclas muertas (ES: ` ^)
-// - Quote:        { [   (ES: ´ ¨)
-// - Backslash:    } ]   (ES: ç Ç)
-// ---------------------------------------------------------------------------
+// xkeyboard-config, symbols/latam, variant "dvorak" (commit b86177c2): Spanish
+// Dvorak except for these six punctuation keys.
 import type { KeyDef, KeyboardLayout } from "../keyboard-types";
 import { esDvorakLayout } from "./es-dvorak-xkb";
 import { spaceRow } from "./space-row";

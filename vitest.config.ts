@@ -9,5 +9,12 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
+    coverage: {
+      // Pages, endpoints and the wiring are covered by the E2E tests
+      include: ["src/lib/**/*.{ts,svelte}"],
+      exclude: ["**/*.test.ts", "src/lib/server/composition.ts"],
+      reporter: ["text-summary"],
+      thresholds: { statements: 85, branches: 80, functions: 85, lines: 85 },
+    },
   },
 });

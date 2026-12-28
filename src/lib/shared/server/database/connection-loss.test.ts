@@ -91,4 +91,52 @@ describe.skipIf(!testDatabaseUrl)("losing the connection (Postgres)", () => {
       proxy.close();
     }
   });
+
+  // The driver asks for the array types on every new connection, in a promise of
+  // its own. Vitest fails the run on the unhandled rejection.
+  it.each([
+    ["query", (client: postgres.Sql) => client`select 1`],
+    [
+      "transaction",
+      (client: postgres.Sql) => client.begin((tx) => tx`select 1`),
+    ],
+  ])("survives a reset while a %s waits for the types", async (_, start) => {
+    const { hostname, port } = new URL(testDatabaseUrl!);
+    let resets = 0;
+    const proxy = createServer((incoming) => {
+      const outgoing = connect(Number(port || 5432), hostname);
+      incoming.on("data", (data) => {
+        if (resets === 0 && data.includes("pg_catalog.pg_type")) {
+          resets++;
+          incoming.resetAndDestroy();
+        } else outgoing.write(data);
+      });
+      outgoing.pipe(incoming);
+      for (const socket of [incoming, outgoing])
+        socket
+          .on("error", () => {})
+          .on("close", () => {
+            incoming.destroy();
+            outgoing.destroy();
+          });
+    });
+    await new Promise<void>((resolve) => proxy.listen(0, "127.0.0.1", resolve));
+    const url = new URL(testDatabaseUrl!);
+    url.hostname = "127.0.0.1";
+    url.port = String((proxy.address() as AddressInfo).port);
+    const client = postgres(url.toString(), { max: 1, backoff: () => 0 });
+    try {
+      await start(client).then(
+        () => {},
+        () => {},
+      );
+      expect(resets).toBe(1);
+      await expect(client`select 3 as value`).resolves.toMatchObject([
+        { value: 3 },
+      ]);
+    } finally {
+      await client.end({ timeout: 0 });
+      proxy.close();
+    }
+  });
 });

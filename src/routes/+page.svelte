@@ -80,7 +80,7 @@
     </p>
   </div>
 
-  <div id="learning-path" class="scroll-mt-10">
+  <div id="learning-path">
     <div
       class="flex flex-col md:flex-row items-center justify-between gap-6 mb-6"
     >

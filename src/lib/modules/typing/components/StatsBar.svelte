@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Clock from "@lucide/svelte/icons/clock";
+  import Timer from "@lucide/svelte/icons/timer";
   import Target from "@lucide/svelte/icons/target";
-  import X from "@lucide/svelte/icons/x";
-  import Zap from "@lucide/svelte/icons/zap";
+  import CircleX from "@lucide/svelte/icons/circle-x";
+  import Gauge from "@lucide/svelte/icons/gauge";
   import type { TypingStats } from "../typing-types";
 
   interface Props {
@@ -25,7 +25,7 @@
     {
       label: "WPM",
       value: stats?.wpm ?? 0,
-      Icon: Zap,
+      Icon: Gauge,
       iconClass: "text-primary",
       valueClass: "text-primary",
     },
@@ -38,13 +38,13 @@
     {
       label: "Errores",
       value: stats?.errorChars ?? 0,
-      Icon: X,
+      Icon: CircleX,
       iconClass: "text-state-error",
     },
     {
       label: "Tiempo",
       value: formatTime(stats?.elapsedTime ?? 0),
-      Icon: Clock,
+      Icon: Timer,
       iconClass: "text-primary-dark",
     },
   ]);

@@ -16,10 +16,14 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:scripts": "node --test \"scripts/*.test.mjs\"",
     "test:e2e": "playwright test",
     "fmt": "prettier --write .",
     "fmt.check": "prettier --check .",
-    "lint": "eslint \"src/**/*.{ts,svelte}\" \"e2e/**/*.ts\""
+    "lint": "eslint \"src/**/*.{ts,svelte}\" \"e2e/**/*.ts\"",
+    "audit:deps": "pnpm audit --audit-level high",
+    "prepare": "[ ! -e .git ] || lefthook install"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -32,6 +36,7 @@
     "@testing-library/svelte": "5.4.2",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "26.6.12",
+    "@vitest/coverage-v8": "5.0.5",
     "canvas-confetti": "^1.9.4",
     "dotenv": "18.0.9",
     "drizzle-kit": "0.31.11",
@@ -39,6 +44,7 @@
     "eslint-plugin-svelte": "3.24.1",
     "globals": "17.13.0",
     "jsdom": "31.3.0",
+    "lefthook": "2.3.3",
     "prettier": "3.9.10",
     "prettier-plugin-svelte": "4.2.0",
     "svelte": "5.63.0",

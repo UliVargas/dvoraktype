@@ -1,5 +1,7 @@
 <script lang="ts">
-  import MessageSquare from "@lucide/svelte/icons/message-square";
+  import ChevronDown from "@lucide/svelte/icons/chevron-down";
+  import CircleCheck from "@lucide/svelte/icons/circle-check";
+  import Lightbulb from "@lucide/svelte/icons/lightbulb";
   import Send from "@lucide/svelte/icons/send";
   import { enhance } from "$app/forms";
   import Button from "#lib/shared/components/ui/Button.svelte";
@@ -29,7 +31,7 @@
       <div
         class="inline-flex items-center justify-center w-16 h-16 rounded-brutal bg-primary text-primary-foreground border-2 border-border shadow-brutal-sm mb-6"
       >
-        <MessageSquare class="w-8 h-8" aria-hidden="true" />
+        <Lightbulb class="w-9 h-9 fill-white" aria-hidden="true" />
       </div>
       <h1
         class="text-4xl sm:text-5xl font-black text-surface-dark tracking-tight mb-4 leading-tight"
@@ -48,7 +50,10 @@
     <div class="brutal-card p-6 sm:p-8 animate-slide-up">
       {#if form && "success" in form}
         <div class="text-center py-8">
-          <div class="text-5xl mb-4" aria-hidden="true">🎉</div>
+          <CircleCheck
+            class="w-14 h-14 mx-auto mb-4 text-state-success"
+            aria-hidden="true"
+          />
           <h2 class="text-2xl font-bold text-state-success mb-2">
             ¡Mensaje Recibido!
           </h2>
@@ -75,16 +80,22 @@
             <label for="type" class="font-bold text-surface-dark">
               Tipo de Mensaje
             </label>
-            <select
-              name="type"
-              id="type"
-              class={[FIELD, "cursor-pointer appearance-none"]}
-              required
-            >
-              <option value="suggestion">💡 Sugerencia / Idea</option>
-              <option value="bug">🐛 Reporte de Bug</option>
-              <option value="other">💬 Otro</option>
-            </select>
+            <div class="relative">
+              <select
+                name="type"
+                id="type"
+                class={[FIELD, "w-full pr-11 cursor-pointer appearance-none"]}
+                required
+              >
+                <option value="suggestion">Sugerencia o idea</option>
+                <option value="bug">Reporte de error</option>
+                <option value="other">Otro</option>
+              </select>
+              <ChevronDown
+                class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 pointer-events-none"
+                aria-hidden="true"
+              />
+            </div>
           </div>
 
           <div class="flex flex-col gap-2">

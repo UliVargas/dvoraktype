@@ -1,0 +1,25 @@
+# Installed by the "prepare" script on `pnpm install`. Commits stay fast: the
+# type check and the tests run on push, and CI runs everything.
+commit-msg:
+  commands:
+    lint-commit:
+      run: node scripts/lint-commit.mjs {1}
+
+pre-commit:
+  parallel: true
+  commands:
+    lint:
+      glob: "*.{ts,svelte}"
+      run: pnpm exec eslint {staged_files}
+    format:
+      glob: "*.{ts,mts,js,mjs,svelte,json,css,html,yml,yaml}"
+      run: pnpm exec prettier --check {staged_files}
+
+pre-push:
+  commands:
+    check:
+      run: pnpm check
+    test:
+      run: pnpm test
+    scripts:
+      run: pnpm test:scripts

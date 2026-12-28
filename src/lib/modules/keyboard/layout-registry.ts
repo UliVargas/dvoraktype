@@ -1,13 +1,6 @@
-// ============================================================================
-// Registro de distribuciones de teclado
-// ============================================================================
-//
-// Única fuente de verdad para cada variante: su distribución física, cómo se
-// componen los caracteres acentuados con teclas muertas y sus metadatos.
-// Para añadir una variante: define su KeyboardLayout, añade su id al tipo
-// LayoutVariant y regístrala aquí. Rutas, teclado, API y validación leen de
-// este registro.
-// ============================================================================
+// Single source of truth for every layout: routes, keyboard, API and validation
+// read it from here. To add one, define its KeyboardLayout, add its id to
+// LayoutVariant and register it below.
 
 import { esDvorakLayout } from "./layouts/es-dvorak-xkb";
 import { latamDvorakLayout } from "./layouts/latam-dvorak-xkb";
@@ -34,14 +27,7 @@ export interface LayoutDefinition {
   readonly unsupportedChars: readonly string[];
 }
 
-// ===================================================================
-// Composiciones con tecla muerta
-// ===================================================================
-// La tecla muerta se pulsa primero y después la vocal.
-// - ES XKB: ´ para acentos agudos, ¨ para diéresis
-// - US Intl: ' para acentos agudos, " para diéresis, ~ para la ñ
-// - Latam XKB: ´ para acentos agudos, ¨ para diéresis (tecla a la derecha de la L)
-// ===================================================================
+/** Accented vowels: the dead key comes first, then the vowel. */
 function accentCompositions(acute: string, diaeresis: string) {
   const compositions: Record<string, string[]> = {};
   for (const [accented, base] of [
@@ -109,12 +95,6 @@ export function getLayoutDefinition(variant: string): LayoutDefinition {
   return LAYOUT_REGISTRY[isLayoutVariant(variant) ? variant : DEFAULT_LAYOUT];
 }
 
-// ===================================================================
-// Teclas a resaltar para un carácter
-// ===================================================================
-// Devuelve los event.code de las teclas que hay que pulsar, en orden,
-// dentro de la distribución seleccionada (incluida la capa Shift).
-// ===================================================================
 const charToCodeCache = new Map<LayoutVariant, ReadonlyMap<string, string>>();
 
 function charToCode(variant: LayoutVariant): ReadonlyMap<string, string> {
@@ -134,6 +114,7 @@ function charToCode(variant: LayoutVariant): ReadonlyMap<string, string> {
   return map;
 }
 
+/** The keys to press for `char`, in order, as event.code values. */
 export function getKeyCodesForChar(
   variant: LayoutVariant,
   char: string,

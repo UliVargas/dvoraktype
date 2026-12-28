@@ -1,6 +1,10 @@
+# Minutes: no version published less than 24 h ago
+minimumReleaseAge: 1440
 allowBuilds:
   "@parcel/watcher": true
   esbuild: true
+  # The "prepare" script installs the hooks; its own postinstall isn't needed
+  lefthook: false
   sharp: true
 overrides:
   sharp: ^0.35.5

@@ -22,7 +22,7 @@ Aplicación web en español para aprender mecanografía en teclado Dvorak (Espa�
 ## Antes de trabajar
 
 1. Usa CodeGraph para preguntas de estructura. Si falta `.codegraph/`, ejecuta `gentle-ai codegraph init --cwd <raíz-del-repo>`.
-2. Los comandos del proyecto están en `package.json` y en la sección Verificación.
+2. Los comandos del proyecto están en el `Makefile` y en la sección Verificación.
 3. Para el detalle de las reglas comunes, consulta la guía en `../guia-desarrollo` si está disponible.
 
 ## Reglas comunes (resumen)
@@ -55,7 +55,8 @@ src/hooks.server.ts     migraciones al arrancar y cierre ordenado
 
 - Los servicios dependen de puertos. Solo los repositorios, sus filtros y `shared/server/database` usan Drizzle.
 - Un módulo usa otro solo por un puerto inyectado o por sus funciones puras.
-- Las rutas hacen de controlador: toman los servicios de `server/composition` y convierten sus errores con `toFailure`.
+- Las rutas hacen de controlador: toman los servicios de `server/composition`. Las de la API usan `sessionApiRoute` (`server/api.ts`), que valida, responde con el sobre común y convierte los errores; las acciones de formulario usan `toFailure`.
+- Los textos de práctica viven en `practice/quotes/`: con fuente comprobada, preferentemente de dominio público, y de las películas solo frases cortas.
 - Lo atómico lo decide el servicio con `TransactionRunner`. Dentro de la transacción, todas las llamadas llevan `ctx`, y lo primero que se escribe es la fila que otros guardados también tocan: ese bloqueo los ordena.
 - `eslint.boundaries.js` aplica estas reglas y `src/lib/shared/architecture-rules.test.ts` las prueba. Una regla nueva lleva su caso en esa prueba. Dentro de un módulo, usa rutas relativas; desde fuera, el alias `#lib/`.
 - Los `import()` dinámicos están prohibidos, salvo los paquetes de `LAZY_PACKAGES`, porque se saltan los límites.
@@ -77,11 +78,12 @@ Tampoco se reescribe el historial de `drizzle/`: el servidor lo aplica al arranc
 Las pruebas de base de datos y los E2E necesitan un Postgres desechable en `TEST_DATABASE_URL` (ver README). No uses el puerto 5432 local sin comprobar de qué proyecto es.
 
 ```bash
-pnpm lint
-pnpm check
-pnpm test
-pnpm test:e2e   # compila y prueba la build de producción
+make            # lista los comandos
+make verify     # auditoría, lint, formato, tipos, cobertura, validador de commits y E2E
+make audit      # vulnerabilidades en las dependencias
 ```
+
+Los hooks (`lefthook.yml`) validan el mensaje del commit y el lint al confirmar, y los tipos y las pruebas al hacer push.
 
 ## Enlaces
 

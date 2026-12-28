@@ -1,7 +1,7 @@
 <script lang="ts">
   import Lock from "@lucide/svelte/icons/lock";
   import Target from "@lucide/svelte/icons/target";
-  import Zap from "@lucide/svelte/icons/zap";
+  import Gauge from "@lucide/svelte/icons/gauge";
   import type { LessonStatus } from "../lesson-rules";
   import type { Lesson } from "../lesson-types";
 
@@ -88,7 +88,7 @@
       class="flex items-center gap-4 pt-2 border-t border-border/40 text-sm text-surface-dark/70"
     >
       <span class="flex items-center gap-1">
-        <Zap class="w-4 h-4 text-primary" aria-hidden="true" />
+        <Gauge class="w-4 h-4 text-primary" aria-hidden="true" />
         <span class="font-mono font-bold">{best.bestWpm}</span> wpm
       </span>
       <span class="flex items-center gap-1">

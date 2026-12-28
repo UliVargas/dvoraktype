@@ -189,7 +189,16 @@ test("the layout API only takes a known layout, as JSON, from a session", async 
       })
     ).status();
 
-  expect(await save({ variant: "us-dvorak-intl" })).toBe(401);
+  const refused = await request.post("/api/layout", {
+    data: { variant: "us-dvorak-intl" },
+    headers: { Origin: baseURL! },
+  });
+  expect(refused.status()).toBe(401);
+  expect(await refused.json()).toMatchObject({
+    success: false,
+    error: { code: "SESSION_REQUIRED" },
+    path: "/api/layout",
+  });
   await request.get("/");
   expect(await save({ variant: "us-dvorak-intl" })).toBe(200);
   expect(await save({ variant: "qwerty" })).toBe(400);

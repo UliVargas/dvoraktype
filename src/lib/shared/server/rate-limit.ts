@@ -1,8 +1,6 @@
-// ===================================================================
 // In-memory fixed-window rate limiter.
 // Good enough for a single instance; state resets on restart and is
 // not shared between replicas.
-// ===================================================================
 
 interface RateLimiterOptions {
   limit: number;

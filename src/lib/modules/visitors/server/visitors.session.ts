@@ -1,9 +1,7 @@
-// ===================================================================
 // Anonymous session cookie.
 // The session id is the only credential a visitor has, so it is
 // httpOnly, never sent cross-site on POSTs, and must be a UUID we
 // issued: anything else is discarded instead of stored as a user id.
-// ===================================================================
 
 export const SESSION_COOKIE = "sessionId";
 

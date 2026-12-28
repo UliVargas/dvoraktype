@@ -1,9 +1,9 @@
-import { getRandomQuote } from "#lib/modules/practice/quotes.ts";
+import { randomQuote } from "#lib/modules/practice/quote-deck.ts";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = () => ({
   // Chosen here so the server and the browser render the same one
-  firstQuote: getRandomQuote("es"),
+  firstQuote: randomQuote(),
   seo: {
     title: "Práctica libre de Dvorak | DvorakType",
     description:

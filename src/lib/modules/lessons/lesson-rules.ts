@@ -49,10 +49,8 @@ export function taughtKeys(lessonId: string, variant: LayoutVariant): string[] {
   return [...new Set(allKeys)];
 }
 
-// ===================================================================
 // Progress. The client only reports what was typed; the server decides
 // with these rules whether that passes and which lessons are open.
-// ===================================================================
 
 export function meetsLessonGoals(
   lesson: Lesson,
