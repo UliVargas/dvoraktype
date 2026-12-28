@@ -49,7 +49,7 @@
       </span>
       <span class="max-[359px]:hidden">
         <span
-          class="block text-xl font-extrabold tracking-tight text-surface-dark leading-none"
+          class="block text-base min-[390px]:text-xl font-extrabold tracking-tight text-surface-dark leading-none"
         >
           Dvorak<span class="text-primary">Type</span>
         </span>

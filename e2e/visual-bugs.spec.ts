@@ -237,3 +237,13 @@ test("the results dialog covers the fixed navigation", async ({ page }) => {
   });
   expect(isCovered).toBe(true);
 });
+
+// Being fixed, a third row would take a fifth of a phone's screen
+for (const width of [320, 360, 389, 390]) {
+  test(`the navigation takes two rows at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("/");
+    const { height } = (await page.getByRole("banner").boundingBox())!;
+    expect(height).toBeLessThan(110);
+  });
+}
