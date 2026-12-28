@@ -4,5 +4,8 @@ allowBuilds:
   sharp: true
 overrides:
   sharp: ^0.35.5
+  # Security fixes that the packages asking for these haven't picked up yet
+  cross-spawn@7: ^7.1.2
+  "@esbuild-kit/core-utils>esbuild": ^0.25.0
 patchedDependencies:
   postgres@3.4.9: patches/postgres@3.4.9.patch

@@ -30,7 +30,7 @@
 ## 💻 Desarrollo Local
 
 ### Prerrequisitos
-Asegúrate de tener Node.js (v24+) y `pnpm` instalados en tu sistema.
+Asegúrate de tener Node.js (v26.15.1 o posterior) y `pnpm` instalados en tu sistema.
 
 ### Instalación
 

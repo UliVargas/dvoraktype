@@ -1,11 +1,8 @@
-ARG NODE_VERSION=24.22.1
+ARG NODE_VERSION=26.15.1
 
 ################################################################################
 # Use node image for base image for all stages.
 FROM node:${NODE_VERSION}-alpine AS base
-
-# Enable pnpm
-RUN corepack enable pnpm
 
 # Set working directory for all build stages.
 WORKDIR /usr/src/app
@@ -14,8 +11,16 @@ WORKDIR /usr/src/app
 RUN chown -R node:node /usr/src/app
 
 ################################################################################
+# pnpm for the build stages, in the version package.json pins. Node no longer
+# ships corepack.
+FROM base AS pnpm
+
+COPY package.json /tmp/pnpm/
+RUN npm install --global "$(node -p "require('/tmp/pnpm/package.json').packageManager")"
+
+################################################################################
 # Create a stage for installing production dependencies.
-FROM base AS deps
+FROM pnpm AS deps
 
 # Run as node user
 USER node
@@ -29,7 +34,7 @@ RUN pnpm install --frozen-lockfile
 
 ################################################################################
 # Production dependencies only, for the final image.
-FROM base AS prod-deps
+FROM pnpm AS prod-deps
 
 USER node
 
