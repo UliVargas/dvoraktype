@@ -65,7 +65,7 @@
           {href}
           aria-current={isCurrent ? "page" : undefined}
           class={[
-            "text-[13px] min-[380px]:text-sm font-bold whitespace-nowrap transition-all px-1.5 min-[380px]:px-3 py-1.5 rounded-brutal-sm border-2",
+            "text-xs min-[360px]:text-[13px] min-[380px]:text-sm font-bold whitespace-nowrap transition-all px-1 min-[360px]:px-1.5 min-[380px]:px-3 py-1.5 rounded-brutal-sm border-2",
             isCurrent
               ? "bg-primary text-primary-foreground border-border shadow-brutal-sm"
               : "text-surface-dark/70 border-transparent hover:border-border hover:bg-surface-muted",

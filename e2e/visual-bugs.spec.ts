@@ -205,3 +205,13 @@ test("a mistyped space shows a red box as tall as the text", async ({
   const box = await page.locator('[data-char-state="error"]').boundingBox();
   expect(box!.height).toBeGreaterThan(20);
 });
+
+test("the menu keeps the page margins on a 320 px phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: PHONE.height });
+  await page.goto("/practica/");
+  const menu = page.getByRole("navigation", { name: "Principal" });
+  // Fonts are a few pixels wider on Linux and Android than on macOS
+  expect(
+    await menu.evaluate((nav) => nav.scrollWidth - nav.clientWidth),
+  ).toBeLessThanOrEqual(0);
+});
