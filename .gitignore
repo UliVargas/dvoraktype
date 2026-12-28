@@ -44,3 +44,6 @@ lerna-debug.log*
 # Playwright
 /test-results
 /playwright-report
+
+# Vitest reports
+/.vitest

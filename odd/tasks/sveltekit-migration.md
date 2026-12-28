@@ -22,10 +22,10 @@ Authorized so far: phases 0 and 1 (L1, live since L11) and phase 2 (L12). Phases
 - [x] T2 (S5, S6) inline: ESLint ignores, boundary rules and their test.
 - [x] T3 (S7) inline: E2E for current flows and contracts, and the CI step.
 - [x] T4 (S5) inline: AGENTS.md, CLAUDE.md, README.
-- [ ] T5a (S9) inline: review follow-ups for the boundary rules, AGENTS.md and the "Completado" badge.
-- [ ] T5b (S9) inline: `keyboard` and `typing` modules.
-- [ ] T5c (S9) inline: `lessons` module, with the rules now embedded in pages and in the service.
-- [ ] T5d (S9) inline: `practice` and `feedback` modules, forwarded headers in `shared/server/http`.
+- [x] T5a (S9) 867e7d2 inline: review follow-ups for the boundary rules, AGENTS.md and the "Completado" badge.
+- [x] T5b (S9) 5bcb37c inline: `keyboard` and `typing` modules.
+- [x] T5c (S9) 1b2703d inline: `lessons` module, with the rules now embedded in pages and in the service.
+- [x] T5d (S9) 3e3328b inline: `practice` and `feedback` modules, forwarded headers in `shared/server/http`.
 - [ ] T6 (S8) phase 3, server. Not authorized yet.
 - [ ] T7 (S8) phase 4, SvelteKit port; lint `.svelte` files with the same boundaries. Not authorized yet.
 - [ ] T8 (S8) phase 5, cut-over. Not authorized yet.
@@ -47,3 +47,5 @@ Authorized so far: phases 0 and 1 (L1, live since L11) and phase 2 (L12). Phases
   - CI: upload Playwright traces when a run fails; lint `e2e/` outside the production build.
 - L11 (2026-12-27): "Sí, haz el merge a main y el push". CI passed, E2E included; production serves 14 sitemap URLs (0 before) and `/health`, `/`, `/practica/`, `/sugerencias/` and `/leccion/leccion-00/` answer 200.
 - L12 (2026-12-27): "Sí, empieza la fase 2"
+- L13: phase 2 done. Three rules were embedded in pages and in the service (lesson status, lesson goals in three copies, where to resume); RED 6 cases, then GREEN. Vitest 270 passed, 1 skipped; E2E 32 passed, 1 known bug. Compared with main: none of the 263 test names is missing and 8 are new; the three layouts are deep-equal; drizzle-kit finds no schema changes; client JavaScript 184,988 bytes (184,787 before). Assessment: medium, no review due.
+- L14: decisions: layout tables (about 550 lines) and the lesson catalog (about 500) stay whole because they are data, not logic. `practice/words.ts` is only used by a test, as before the move. Formatting `src/server` waits for phase 3, which rewrites those files.
