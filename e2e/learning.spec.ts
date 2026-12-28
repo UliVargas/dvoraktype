@@ -173,3 +173,25 @@ test("the next lesson waits for a result that is still being saved", async ({
     page.getByRole("textbox", { name: "Área de escritura" }),
   ).toBeFocused();
 });
+
+test("retrying while the result is being saved cancels the way out", async ({
+  page,
+}) => {
+  await openLesson(page, FIRST);
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/lessons/results", async (route) => {
+    await released;
+    await route.continue();
+  });
+  await typeText(page, await targetText(page));
+  await page.getByRole("button", { name: "Completar" }).click();
+  await expect(page.getByRole("button", { name: "Guardando" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  const saved = page.waitForResponse("**/api/lessons/results");
+  release();
+  await saved;
+  await page.waitForLoadState("networkidle");
+  await expect(page).toHaveURL(/\/leccion\/leccion-00\/$/);
+});

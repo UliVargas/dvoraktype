@@ -1,3 +1,5 @@
+import { subscribe } from "node:diagnostics_channel";
+import type { IncomingMessage } from "node:http";
 import { join } from "node:path";
 import { building, dev } from "$app/env";
 import type { ServerInit } from "@sveltejs/kit/hooks";
@@ -10,6 +12,7 @@ import {
   dbErrorCode,
   retryWithBackoff,
 } from "#lib/shared/server/database/retry.ts";
+import { keepFirstForwardedOrigin } from "#lib/shared/server/http/forwarded-headers.ts";
 import { makeCloseBeforeExit } from "#lib/shared/server/shutdown.ts";
 
 /** Runs before the server listens; if it throws, the process ends. */
@@ -38,6 +41,12 @@ export const init: ServerInit = async () => {
         ),
     },
   );
+
+  // Runs before SvelteKit reads the request; `handle` would be too late
+  subscribe("http.server.request.start", (message) => {
+    const { request } = message as { request: IncomingMessage };
+    keepFirstForwardedOrigin(request.headers);
+  });
 
   // adapter-node emits this once the in-flight requests are done. Together with
   // SHUTDOWN_TIMEOUT (Dockerfile) it stays below docker stop's 10 s grace period.

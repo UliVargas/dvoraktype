@@ -103,3 +103,37 @@ for (const path of ["/leccion/leccion-00/", "/practica/"]) {
     await expect(keyboard).toBeVisible();
   });
 }
+
+test("a missing page keeps the chosen layout", async ({ page }) => {
+  await openReady(page, "/");
+  const menu = page.locator("button[aria-haspopup=menu]");
+  await menu.click();
+  const saved = page.waitForResponse("**/api/layout");
+  await page.getByRole("menuitemradio", { name: "Dvorak US Int." }).click();
+  await saved;
+
+  await openReady(page, "/nope/");
+  await expect(page).toHaveTitle("Página no encontrada | DvorakType");
+  await page.getByRole("link", { name: "Ir a las lecciones" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Ruta de Aprendizaje" }),
+  ).toBeVisible();
+  await expect(menu).toContainText("US Int");
+});
+
+test("feedback that could not be sent keeps its text", async ({
+  page,
+  context,
+}) => {
+  await openReady(page, "/sugerencias/");
+  const message = page.getByLabel("Tu Mensaje");
+  await message.fill("Un mensaje que no quiero perder");
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Enviar Mensaje" }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(message).toHaveValue("Un mensaje que no quiero perder");
+
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Enviar Mensaje" }).click();
+  await expect(page.getByText("¡Mensaje Recibido!")).toBeVisible();
+});

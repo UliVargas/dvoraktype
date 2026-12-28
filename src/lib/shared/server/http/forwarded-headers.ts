@@ -1,6 +1,20 @@
 // What the proxy in front of the app says about the original request
 
 /**
+ * With several proxies in a row, these headers can hold a list. The first value
+ * is what the visitor used. SvelteKit takes the header whole and answers 400 to
+ * every page when it holds a list.
+ */
+export function keepFirstForwardedOrigin(
+  headers: Record<string, string | string[] | undefined>,
+): void {
+  for (const name of ["x-forwarded-proto", "x-forwarded-host"]) {
+    const value = headers[name];
+    if (typeof value === "string") headers[name] = value.split(",")[0].trim();
+  }
+}
+
+/**
  * TRUSTED_PROXY_HOPS as a non-negative integer. Anything else falls back to 1
  * (Railway's edge) with a warning: silently using 0 would rate-limit every
  * client by the edge's address, in a single shared bucket.

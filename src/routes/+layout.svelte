@@ -18,9 +18,18 @@
   import Header from "#lib/shared/components/layout/Header.svelte";
   import PageHead from "#lib/shared/components/layout/PageHead.svelte";
   import ThemeToggle from "#lib/shared/components/layout/ThemeToggle.svelte";
+  import { DEFAULT_DESCRIPTION } from "#lib/shared/seo.ts";
   import type { LayoutProps } from "./$types";
 
   let { data, children }: LayoutProps = $props();
+
+  const errorPage = $derived({
+    title:
+      page.status === 404
+        ? "Página no encontrada | DvorakType"
+        : "Error | DvorakType",
+    description: DEFAULT_DESCRIPTION,
+  });
 
   const theme = setTheme(new Theme());
   const keyboard = setKeyboardVisibility(new KeyboardVisibility());
@@ -46,7 +55,7 @@
     />
   {/each}
 </svelte:head>
-<PageHead page={page.data.seo} url={page.url} />
+<PageHead page={page.error ? errorPage : page.data.seo} url={page.url} />
 
 <div class="min-h-screen bg-surface flex flex-col">
   <Header pathname={page.url.pathname}>

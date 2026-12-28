@@ -109,6 +109,9 @@ jobs:
           }
           test "$(send https://dvoraktype.com)" = 400
           test "$(send https://example.com)" = 403
+          # Several proxies in a row send lists in these headers
+          curl -fsS -o /dev/null -H "X-Forwarded-Proto: https, http" \
+            -H "X-Forwarded-Host: dvoraktype.com, proxy" http://localhost:3000/
           curl -fsS -w " <- GET /health\n" http://localhost:3000/health
           # The image must run the Node version the repo pins
           test "$(docker exec app node -v)" = "v$(cat .node-version)"

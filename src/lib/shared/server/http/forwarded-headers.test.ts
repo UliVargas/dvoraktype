@@ -1,5 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { clientIp, parseTrustedProxyHops } from "./forwarded-headers";
+import {
+  clientIp,
+  keepFirstForwardedOrigin,
+  parseTrustedProxyHops,
+} from "./forwarded-headers";
+
+describe("keepFirstForwardedOrigin", () => {
+  it("keeps the first value of a list and leaves the rest alone", () => {
+    const headers = {
+      "x-forwarded-proto": "https, http",
+      "x-forwarded-host": "dvoraktype.com,proxy.internal",
+      "x-forwarded-for": "1.1.1.1, 2.2.2.2",
+    };
+    keepFirstForwardedOrigin(headers);
+    expect(headers).toEqual({
+      "x-forwarded-proto": "https",
+      "x-forwarded-host": "dvoraktype.com",
+      "x-forwarded-for": "1.1.1.1, 2.2.2.2",
+    });
+  });
+
+  it("adds nothing when the headers are missing", () => {
+    const headers = {};
+    keepFirstForwardedOrigin(headers);
+    expect(headers).toEqual({});
+  });
+});
 
 describe("parseTrustedProxyHops", () => {
   it.each([

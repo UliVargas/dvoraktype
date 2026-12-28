@@ -8,6 +8,16 @@
   let { form }: PageProps = $props();
 
   let isSending = $state(false);
+  // The request never got a proper answer (offline, a proxy's error page)
+  let isUnsent = $state(false);
+
+  const error = $derived(
+    isUnsent
+      ? "No pudimos enviar tu mensaje. Revisa tu conexión e inténtalo de nuevo."
+      : form && "error" in form
+        ? form.error
+        : undefined,
+  );
 
   const FIELD =
     "bg-surface border-2 border-border p-3 rounded-brutal-sm font-medium outline-none focus:border-primary transition-colors";
@@ -53,8 +63,10 @@
           class="flex flex-col gap-6"
           {@attach enhance(() => {
             isSending = true;
-            return async ({ update }) => {
-              await update();
+            return async ({ result, update }) => {
+              // update() would replace the page, and the text, with the error page
+              isUnsent = result.type === "error";
+              if (!isUnsent) await update();
               isSending = false;
             };
           })}
@@ -87,14 +99,14 @@
               placeholder="Describe tu idea, problema o comentario con el mayor detalle posible..."
               maxlength={2000}
               required
-              aria-describedby={form ? "message-error" : undefined}></textarea>
-            {#if form}
+              aria-describedby={error ? "message-error" : undefined}></textarea>
+            {#if error}
               <p
                 id="message-error"
                 role="alert"
                 class="text-sm text-state-error font-bold mt-1"
               >
-                {form.error}
+                {error}
               </p>
             {/if}
           </div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { onDestroy, untrack } from "svelte";
   import { goto } from "$app/navigation";
   import { getKeyboardVisibility } from "#lib/modules/keyboard/client/keyboard-visibility.svelte.ts";
   import { getLayoutPreference } from "#lib/modules/keyboard/client/layout-preference.svelte.ts";
@@ -54,6 +54,9 @@
   let result = $state.raw<TypingStats | null>(null);
   let saveError = $state<string>();
   let saving: Promise<string | undefined> | undefined;
+  // Waiting for the save to go to the next lesson
+  let isLeaving = $state(false);
+  onDestroy(() => (isLeaving = false));
 
   // A local preview: the server decides what is saved as passed
   const passed = $derived(!!result && meetsLessonGoals(lesson, result));
@@ -87,6 +90,7 @@
   }
 
   function retry() {
+    isLeaving = false;
     result = null;
     attempt++;
   }
@@ -97,7 +101,10 @@
       return retry();
     }
     // The next lesson stays locked until this result is saved
+    isLeaving = true;
     await saving;
+    // They retried or went somewhere else meanwhile
+    if (!isLeaving) return;
     const following = lessons[position + 1];
     await goto(following ? `/leccion/${following.id}/` : "/");
   }
@@ -151,7 +158,11 @@
   <ResultsDialog
     {passed}
     stats={result}
-    nextLabel={isLastExercise ? "Completar" : "Siguiente"}
+    nextLabel={isLeaving
+      ? "Guardando..."
+      : isLastExercise
+        ? "Completar"
+        : "Siguiente"}
     {saveError}
     onRetry={retry}
     onNext={next}
