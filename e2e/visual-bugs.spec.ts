@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { failExercise, openLesson, typeText } from "./support/typing";
+import { failExercise, openLesson, passExercise, typeText } from "./support/typing";
 
 const INTRO = "Introducción al Dvorak";
 const PHONE = { width: 390, height: 844 };
@@ -47,6 +47,24 @@ for (const colorScheme of ["light", "dark"] as const) {
       card.getByRole("heading", { name: INTRO }),
       card.getByText("Este primer ejercicio"),
       card.getByText("En Progreso"),
+    ]) {
+      expect(await contrast(text)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  test(`a completed lesson is readable in the ${colorScheme} theme`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await openLesson(page, INTRO);
+    await passExercise(page);
+    await page.goto("/");
+
+    const card = page.getByRole("button", { name: INTRO });
+    for (const text of [
+      card.getByRole("heading", { name: INTRO }),
+      card.getByText("Este primer ejercicio"),
+      card.getByText("Completado"),
     ]) {
       expect(await contrast(text)).toBeGreaterThanOrEqual(4.5);
     }

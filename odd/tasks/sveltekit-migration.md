@@ -1,8 +1,8 @@
 # Architecture migration and move to SvelteKit
 
 Objective: adopt the `guia-desarrollo` architecture and replace Qwik with SvelteKit without losing anyone's progress.
-Branch: refactor/sveltekit-migration. Delivery: work-unit commits, merged to main on request (no PRs; a push to main deploys). Runners: vitest, Playwright.
-Authorized so far: phases 0 and 1 (L1). Phases 2-5 are planned, not started.
+Branch: one per phase (phase 2: refactor/domain-modules). Delivery: work-unit commits, merged to main on request (no PRs; a push to main deploys). Runners: vitest, Playwright.
+Authorized so far: phases 0 and 1 (L1, live since L11) and phase 2 (L12). Phases 3-5 are planned, not started.
 
 ## Specs
 
@@ -13,7 +13,8 @@ Authorized so far: phases 0 and 1 (L1). Phases 2-5 are planned, not started.
 - S5. "`AGENTS.md`, arreglar ESLint, reglas de límites y pruebas E2E de los flujos actuales". ESLint checks `src/server` and any `server/` or `lib/` folder under `src`.
 - S6. "Un import prohibido hace fallar el lint": the guide's dependency rule is enforced on `src/lib/modules` and `src/lib/shared`, and a test proves it with sample code.
 - S7. E2E tests describe behavior through roles, URLs and cookies, so the same suite can judge the SvelteKit port. They cover the contracts that must not change: the `sessionId` cookie, the URLs with their trailing slash, page metadata, `/health`, `/api/layout` and CSRF.
-- S8 (phases 2-5, needs a go-ahead). Target: `src/lib/modules/{lessons,practice,typing,keyboard,feedback,visitors}` and `src/lib/shared`. Order: domain, server (feedback first, lessons last), SvelteKit port, cut-over with a rollback image.
+- S9 (phase 2). "mover las reglas puras, las lecciones, las distribuciones de teclado y el motor de escritura a `src/lib/modules`. No cambia nada visible para tus usuarios, y las pruebas actuales deben seguir pasando igual. En esa fase también cerraría los pendientes de la revisión que le corresponden." Assumption: UI components and the Qwik hook stay where they are until phase 4, and anything that touches the database or cookies until phase 3.
+- S8 (phases 3-5, needs a go-ahead). Target: `src/lib/modules/{lessons,practice,typing,keyboard,feedback,visitors}` and `src/lib/shared`. Order: domain, server (feedback first, lessons last), SvelteKit port, cut-over with a rollback image.
 
 ## Tasks
 
@@ -21,7 +22,10 @@ Authorized so far: phases 0 and 1 (L1). Phases 2-5 are planned, not started.
 - [x] T2 (S5, S6) inline: ESLint ignores, boundary rules and their test.
 - [x] T3 (S7) inline: E2E for current flows and contracts, and the CI step.
 - [x] T4 (S5) inline: AGENTS.md, CLAUDE.md, README.
-- [ ] T5 (S8) phase 2, domain. Not authorized yet.
+- [ ] T5a (S9) inline: review follow-ups for the boundary rules, AGENTS.md and the "Completado" badge.
+- [ ] T5b (S9) inline: `keyboard` and `typing` modules.
+- [ ] T5c (S9) inline: `lessons` module, with the rules now embedded in pages and in the service.
+- [ ] T5d (S9) inline: `practice` and `feedback` modules, forwarded headers in `shared/server/http`.
 - [ ] T6 (S8) phase 3, server. Not authorized yet.
 - [ ] T7 (S8) phase 4, SvelteKit port; lint `.svelte` files with the same boundaries. Not authorized yet.
 - [ ] T8 (S8) phase 5, cut-over. Not authorized yet.
@@ -41,3 +45,5 @@ Authorized so far: phases 0 and 1 (L1). Phases 2-5 are planned, not started.
   - Phase 2: reject `./database` imports inside `src/lib/shared/server`; mention filters in AGENTS.md; format `src/server` or its new home, now that Prettier no longer skips it; measure the contrast of the "Completado" badge.
   - Phase 3: let services import the types of the transaction port, which the guide keeps in `shared/server/database`.
   - CI: upload Playwright traces when a run fails; lint `e2e/` outside the production build.
+- L11 (2026-12-27): "Sí, haz el merge a main y el push". CI passed, E2E included; production serves 14 sitemap URLs (0 before) and `/health`, `/`, `/practica/`, `/sugerencias/` and `/leccion/leccion-00/` answer 200.
+- L12 (2026-12-27): "Sí, empieza la fase 2"

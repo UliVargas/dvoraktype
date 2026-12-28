@@ -25,8 +25,8 @@ const STORAGE = {
     "postgres",
     "**/db",
     "**/db/**",
-    "**/shared/server/database",
-    "**/shared/server/database/**",
+    "**/database",
+    "**/database/**",
   ],
   // Types too: a port or an entity must not expose the ORM
   message: "Only repositories use the ORM, the driver or the connection.",
