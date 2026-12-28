@@ -82,6 +82,10 @@ describe.skipIf(!testDatabaseUrl)("losing the connection (Postgres)", () => {
           settled(client`select 2`),
         ]);
       }
+      // The pool reconnects instead of failing forever
+      await expect(client`select 3 as value`).resolves.toMatchObject([
+        { value: 3 },
+      ]);
     } finally {
       await client.end({ timeout: 0 });
       proxy.close();
