@@ -1,7 +1,6 @@
 import { eq, and, desc, sql } from 'drizzle-orm';
 import { db } from '../lib/shared/server/database';
-import { users, lessonProgress, exerciseProgress, freePracticeStats, userSettings } from '../lib/shared/server/database/schema';
-import { DEFAULT_LAYOUT } from '../lib/modules/keyboard/layout-registry';
+import { users, lessonProgress, exerciseProgress } from '../lib/shared/server/database/schema';
 import { evaluateExercise, getLessonById, isLessonUnlocked, resumePoint } from '../lib/modules/lessons/lesson-rules';
 
 export const progressService = {
@@ -118,47 +117,4 @@ export const progressService = {
       }
     });
   },
-
-  async saveFreePracticeResult(
-    sessionId: string,
-    language: string,
-    stats: { wpm: number; accuracy: number; elapsedTime: number }
-  ) {
-    await this.ensureUser(sessionId);
-    
-    // Guardar estadísticas de práctica libre
-    await db.insert(freePracticeStats).values({
-      userId: sessionId,
-      language: language,
-      wpm: stats.wpm,
-      accuracy: stats.accuracy,
-      duration: Math.round(stats.elapsedTime / 1000), // convert ms to seconds
-    });
-  },
-
-  async getUserSettings(sessionId: string) {
-    await this.ensureUser(sessionId);
-    const result = await db.select().from(userSettings).where(eq(userSettings.userId, sessionId));
-    if (result.length === 0) {
-      // Return defaults
-      return { layoutVariant: DEFAULT_LAYOUT };
-    }
-    return result[0];
-  },
-
-  async updateUserSettings(sessionId: string, variant: string) {
-    await this.ensureUser(sessionId);
-    await db.insert(userSettings)
-      .values({
-        userId: sessionId,
-        layoutVariant: variant,
-      })
-      .onConflictDoUpdate({
-        target: userSettings.userId,
-        set: {
-          layoutVariant: variant,
-          updatedAt: new Date(),
-        }
-      });
-  }
 };

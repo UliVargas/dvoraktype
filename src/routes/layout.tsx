@@ -9,8 +9,8 @@ import {
 import type { DocumentHead } from "@builder.io/qwik-city";
 import { routeLoader$ } from "@builder.io/qwik-city";
 import { type LayoutVariant } from "../lib/modules/keyboard/keyboard-types";
-import { DEFAULT_LAYOUT, isLayoutVariant } from "../lib/modules/keyboard/layout-registry";
-import { progressService } from "../server/progress.service";
+import { DEFAULT_LAYOUT } from "../lib/modules/keyboard/layout-registry";
+import { keyboardService } from "../lib/server/composition";
 import { ensureRequestSessionId } from "../lib/modules/visitors/server/visitors.session";
 import { withFallback } from "../lib/shared/server/fallback";
 
@@ -26,15 +26,11 @@ import { siteHead } from "../components/router-head/seo";
 export const useLayoutVariantLoader = routeLoader$(async (requestEvent) => {
   const sessionId = ensureRequestSessionId(requestEvent);
 
-  const settings = await withFallback(
-    () => progressService.getUserSettings(sessionId),
-    { layoutVariant: DEFAULT_LAYOUT },
+  return withFallback(
+    () => keyboardService.getLayout(sessionId),
+    DEFAULT_LAYOUT,
     "Loading layout settings",
   );
-  // Stored values from removed variants fall back to the default layout
-  return isLayoutVariant(settings.layoutVariant)
-    ? settings.layoutVariant
-    : DEFAULT_LAYOUT;
 });
 
 export default component$(() => {

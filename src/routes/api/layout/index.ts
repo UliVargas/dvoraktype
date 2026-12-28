@@ -1,5 +1,5 @@
 import type { RequestHandler } from "@builder.io/qwik-city";
-import { progressService } from "../../../server/progress.service";
+import { keyboardService } from "../../../lib/server/composition";
 import { parseLayoutRequest } from "../../../lib/modules/keyboard/schemas/layout.schema";
 import { getSessionId } from "../../../lib/modules/visitors/server/visitors.session";
 
@@ -19,6 +19,6 @@ export const onPost: RequestHandler = async (requestEvent) => {
     return;
   }
 
-  await progressService.updateUserSettings(sessionId, parsed.variant);
+  await keyboardService.setLayout(sessionId, parsed.variant);
   requestEvent.json(200, { success: true });
 };

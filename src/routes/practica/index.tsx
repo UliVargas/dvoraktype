@@ -7,7 +7,9 @@ import { Keyboard } from "../../components/ui/keyboard";
 import { StatsBar } from "../../components/ui/stats-bar";
 import { getLayoutDefinition } from "../../lib/modules/keyboard/layout-registry";
 import { getRandomQuote, type Quote } from "../../lib/modules/practice/quotes";
-import { progressService } from "../../server/progress.service";
+import { practiceService } from "../../lib/server/composition";
+import { appError } from "../../lib/server/errors";
+import { toFailure } from "../../lib/shared/server/errors/app-error";
 import { getSessionId } from "../../lib/modules/visitors/server/visitors.session";
 import { saveErrorOf } from "../../components/ui/save-result";
 import { freePracticeResultSchema } from "../../lib/modules/practice/schemas/free-practice-result.schema";
@@ -19,13 +21,13 @@ export const useSaveFreePractice = routeAction$(
     const sessionId = getSessionId(requestEvent.cookie);
     if (!sessionId) return { success: false };
 
-    // Logged and returned as a JSON 503 so the page can tell the user
+    // Returned as a JSON 503 so the page can tell the user
     try {
-      await progressService.saveFreePracticeResult(sessionId, "es", data);
+      await practiceService.saveResult(sessionId, "es", data);
       return { success: true };
     } catch (error) {
-      console.error("Saving a free practice result failed", error);
-      return requestEvent.fail(503, { message: "No se pudo guardar el resultado. Inténtalo de nuevo en unos minutos." });
+      const failure = toFailure(error, appError("RESULT_NOT_SAVED"));
+      return requestEvent.fail(failure.status, { message: failure.message });
     }
   },
   zod$(freePracticeResultSchema),

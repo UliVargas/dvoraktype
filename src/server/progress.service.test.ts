@@ -105,13 +105,6 @@ describe.skipIf(!testDatabaseUrl)("progressService (Postgres)", () => {
     expect(progress[lesson.id].bestAccuracy).toBe(90);
   });
 
-  it("creates a user once even when loaders run concurrently", async () => {
-    const id = newSession();
-    await expect(
-      Promise.all([service.getUserSettings(id), service.getAllLessonProgress(id)]),
-    ).resolves.toBeDefined();
-  });
-
   it("rejects an unknown lesson or exercise without writing progress", async () => {
     const id = newSession();
     await expect(
