@@ -3,6 +3,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 import { globalIgnores } from "eslint/config";
 import { qwikEslint9Plugin } from "eslint-plugin-qwik";
+import boundaries from "./eslint.boundaries.js";
 
 const ignores = [
   "**/*.log",
@@ -18,7 +19,6 @@ const ignores = [
   "**/bazel-testlogs",
   "**/dist",
   "**/dist-dev",
-  "**/lib",
   "**/lib-types",
   "**/etc",
   "**/external",
@@ -42,7 +42,9 @@ const ignores = [
   "**/pnpm-lock.yaml",
   "**/package-lock.json",
   "**/yarn.lock",
-  "**/server",
+  // Build output. Anchored to the root: src/server and src/lib hold source code
+  "server",
+  "lib",
   "eslint.config.js",
 ];
 
@@ -70,4 +72,5 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "off",
     },
   },
+  ...boundaries,
 );

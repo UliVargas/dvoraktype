@@ -1,0 +1,173 @@
+import { ESLint } from "eslint";
+import { describe, expect, it } from "vitest";
+
+// Runs the boundary rules of eslint.boundaries.js on sample code, so a rule
+// that stops applying fails here instead of passing silently.
+
+const RULE = "@typescript-eslint/no-restricted-imports";
+const eslint = new ESLint({
+  ruleFilter: ({ ruleId }) => ruleId === RULE,
+  // The sample files don't exist, so they belong to no TypeScript project
+  overrideConfig: {
+    languageOptions: { parserOptions: { projectService: false } },
+  },
+});
+
+async function isAllowed(filePath: string, code: string): Promise<boolean> {
+  const [result] = await eslint.lintText(code, { filePath, warnIgnored: true });
+  const unexpected = result.messages.filter(
+    (message) => message.ruleId !== RULE,
+  );
+  // An ignored file or a parse error would otherwise look like allowed code
+  if (unexpected.length > 0)
+    throw new Error(`${filePath}: ${unexpected[0].message}`);
+  return result.messages.length === 0;
+}
+
+const MODULE = "src/lib/modules/demo";
+const RULES = `${MODULE}/demo-rules.ts`;
+const SCHEMA = `${MODULE}/schemas/demo.schema.ts`;
+const SERVICE = `${MODULE}/server/demo.service.ts`;
+const CONTROLLER = `${MODULE}/server/demo.controller.ts`;
+const REPOSITORY = `${MODULE}/server/demo.repository.ts`;
+const CLIENT = `${MODULE}/client/demo.http.ts`;
+const COMPONENT = `${MODULE}/components/Demo.tsx`;
+const SHARED = "src/lib/shared/server/demo.ts";
+const ROUTE = "src/routes/demo/index.tsx";
+
+const ORM = `import { eq } from "drizzle-orm";`;
+const DRIVER = `import postgres from "postgres";`;
+const DATABASE = `import { db } from "../../../shared/server/database";`;
+const QWIK = `import { $ } from "@builder.io/qwik";`;
+const SVELTEKIT = `import { error } from "@sveltejs/kit";`;
+const OWN_REPOSITORY = `import { makeDemoRepository } from "./demo.repository";`;
+const OTHER_SERVICE = `import { makeOtherService } from "../../other/server/other.service";`;
+const OTHER_REPOSITORY = `import { makeOtherRepository } from "../../other/server/other.repository";`;
+
+describe("architecture boundaries", () => {
+  it.each([
+    ["service", "the ORM", SERVICE, ORM],
+    ["service", "the driver", SERVICE, DRIVER],
+    ["service", "the connection", SERVICE, DATABASE],
+    ["service", "Qwik", SERVICE, QWIK],
+    ["service", "SvelteKit", SERVICE, SVELTEKIT],
+    ["service", "its concrete repository", SERVICE, OWN_REPOSITORY],
+    ["service", "another module's service", SERVICE, OTHER_SERVICE],
+    ["service", "another module's repository", SERVICE, OTHER_REPOSITORY],
+    ["controller", "its concrete repository", CONTROLLER, OWN_REPOSITORY],
+    ["repository", "a framework", REPOSITORY, SVELTEKIT],
+    [
+      "repository",
+      "its service",
+      REPOSITORY,
+      `import { makeDemoService } from "./demo.service";`,
+    ],
+    ["repository", "another module's repository", REPOSITORY, OTHER_REPOSITORY],
+    ["pure rule", "a framework", RULES, QWIK],
+    ["pure rule", "the ORM", RULES, ORM],
+    [
+      "pure rule",
+      "server code",
+      RULES,
+      `import { demoError } from "./server/demo.errors";`,
+    ],
+    [
+      "schema",
+      "server code",
+      SCHEMA,
+      `import { demoError } from "../server/demo.errors";`,
+    ],
+    [
+      "browser code",
+      "server code",
+      CLIENT,
+      `import { demoError } from "../server/demo.errors";`,
+    ],
+    [
+      "component",
+      "server code",
+      COMPONENT,
+      `import { makeDemoService } from "../server/demo.service";`,
+    ],
+    [
+      "component",
+      "browser adapters",
+      COMPONENT,
+      `import { saveDemo } from "../client/demo.http";`,
+    ],
+    [
+      "shared",
+      "a module",
+      SHARED,
+      `import { demoRule } from "../../modules/demo/demo-rules";`,
+    ],
+    [
+      "shared",
+      "a module's types",
+      SHARED,
+      `import type { Demo } from "../../modules/demo/demo-rules";`,
+    ],
+    ["route", "the ORM", ROUTE, ORM],
+    [
+      "route",
+      "a repository",
+      ROUTE,
+      `import { makeDemoRepository } from "../../lib/modules/demo/server/demo.repository";`,
+    ],
+  ])("a %s can't import %s", async (_from, _what, filePath, code) => {
+    expect(await isAllowed(filePath, code)).toBe(false);
+  });
+
+  it.each([
+    [
+      "service",
+      "its ports",
+      SERVICE,
+      `import type { DemoRepository } from "./demo.ports";`,
+    ],
+    [
+      "service",
+      "another module's port",
+      SERVICE,
+      `import type { OtherService } from "../../other/server/other.ports";`,
+    ],
+    [
+      "service",
+      "another module's pure rules",
+      SERVICE,
+      `import { otherRule } from "../../other/other-rules";`,
+    ],
+    [
+      "repository",
+      "the ORM and the connection",
+      REPOSITORY,
+      `${ORM}\n${DATABASE}`,
+    ],
+    [
+      "component",
+      "the UI framework and pure rules",
+      COMPONENT,
+      `${QWIK}\nimport { demoRule } from "../demo-rules";`,
+    ],
+    [
+      "component",
+      "entity types",
+      COMPONENT,
+      `import type { Demo } from "../server/demo.entity";`,
+    ],
+    [
+      "route",
+      "a service",
+      ROUTE,
+      `import { demoService } from "../../lib/di";`,
+    ],
+    [
+      "test",
+      "anything",
+      `${MODULE}/server/demo.service.test.ts`,
+      `${ORM}\n${OWN_REPOSITORY}`,
+    ],
+  ])("a %s can import %s", async (_from, _what, filePath, code) => {
+    expect(await isAllowed(filePath, code)).toBe(true);
+  });
+});

@@ -13,7 +13,7 @@ describe("retryWithBackoff", () => {
   });
 
   it("waits with exponential backoff capped at maxMs", async () => {
-    const sleep = vi.fn(async (_ms: number) => {});
+    const sleep = vi.fn<(ms: number) => Promise<void>>(async () => {});
     const err = Object.assign(new Error("down"), { code: "ECONNREFUSED" });
     await expect(
       retryWithBackoff(() => Promise.reject(err), { attempts: 5, baseMs: 100, maxMs: 500, sleep }),

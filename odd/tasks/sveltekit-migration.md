@@ -18,7 +18,7 @@ Authorized so far: phases 0 and 1 (L1). Phases 2-5 are planned, not started.
 ## Tasks
 
 - [x] T1 (S1-S4, S7) inline: Playwright on the production build; one failing test per bug, then the fixes.
-- [ ] T2 (S5, S6) inline: ESLint ignores, boundary rules and their test.
+- [x] T2 (S5, S6) inline: ESLint ignores, boundary rules and their test.
 - [ ] T3 (S7) inline: E2E for current flows and contracts, and the CI step.
 - [ ] T4 (S5) inline: AGENTS.md, CLAUDE.md, README.
 - [ ] T5 (S8) phase 2, domain. Not authorized yet.
@@ -32,3 +32,4 @@ Authorized so far: phases 0 and 1 (L1). Phases 2-5 are planned, not started.
 - L2: decision: modules go to `src/lib/` from phase 2 on, SvelteKit's own location, so files move only once.
 - L3: T1 RED on the production build: title contrast 1.06 (dark) and "En Progreso" badge 1.92 (light); "Tab" key at x = -55 on a 390 px phone, in lessons and practice; "0%" never shown; backdrop bottom 688 of 720. GREEN: 6 of 6, stable over 3 runs of 24. The badges now use dark text in both states. The stat bar picks 2 or 4 columns from its own width.
 - L4: found, not fixed: on a cold load the first keystroke can be lost. `TypingArea` clears its input in a visible task that may run after the user has started typing. It predates this work (1 failure in 72 runs). The SvelteKit port must not repeat it; E2E waits for the network to be idle meanwhile.
+- L5: T2 RED: 31 of 31 cases failed because ESLint ignored every `server/` and `lib/` folder; GREEN 31 of 31. A real `drizzle-orm` import in a service made `pnpm lint` exit 1 (file removed). Linting `src/server` for the first time showed one unused parameter, fixed. Known gap: the rule does not see dynamic `import()`.
