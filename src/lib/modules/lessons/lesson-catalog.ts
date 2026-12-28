@@ -35,6 +35,9 @@ export const lessons: readonly Lesson[] = [
     language: "es",
     id: "leccion-00",
     title: "Introducción al Dvorak",
+    summary:
+      "Las vocales van en la mano izquierda y las consonantes más usadas, en la derecha.",
+    headline: "Tus dedos descansan en la fila guía.",
     description:
       "¡Bienvenido! El teclado Dvorak está diseñado para la eficiencia. " +
       'A diferencia del QWERTY, tus dedos descansan en la "Fila Guía" (Home Row). ' +

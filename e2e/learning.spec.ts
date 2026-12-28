@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   failExercise,
   openLesson,
+  openReady,
   passExercise,
   targetText,
   typeText,
@@ -23,11 +24,11 @@ test("passing a lesson saves it and opens the next one", async ({ page }) => {
   ).toBeVisible();
 
   await page.goto("/");
-  await expect(page.getByRole("button", { name: FIRST })).toContainText(
+  await expect(page.getByRole("link", { name: FIRST })).toContainText(
     "Completado",
   );
   await expect(page.getByText("Completadas: 1 de 11")).toBeVisible();
-  await expect(page.getByRole("button", { name: SECOND })).toBeEnabled();
+  await expect(page.getByRole("link", { name: SECOND })).toBeEnabled();
 });
 
 test("failing an exercise keeps the next lesson locked", async ({ page }) => {
@@ -36,7 +37,7 @@ test("failing an exercise keeps the next lesson locked", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Completar" })).toHaveCount(0);
 
   await page.goto("/");
-  await expect(page.getByRole("button", { name: SECOND })).toBeDisabled();
+  await expect(page.getByRole("link", { name: SECOND })).toBeDisabled();
 
   await page.goto("/leccion/leccion-01/");
   await expect(page.getByText("Esta lección está bloqueada.")).toBeVisible();
@@ -69,11 +70,7 @@ test("the results dialog keeps the keyboard focus inside", async ({ page }) => {
   await expect(next).toBeFocused();
 });
 
-// Known bug: Qwik never settles an action whose request fails, so the message
-// doesn't appear. The SvelteKit port must make this test pass.
-test.fixme("a result lost to a network failure is reported", async ({
-  page,
-}) => {
+test("a result lost to a network failure is reported", async ({ page }) => {
   await openLesson(page, FIRST);
   const text = await targetText(page);
   await page.route("**/*", (route) =>
@@ -109,9 +106,7 @@ test("free practice loads another phrase when one is finished", async ({
 test("a character composed with a dead key counts as one keystroke", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.goto("/practica/");
-  await page.waitForLoadState("networkidle");
+  await openReady(page, "/practica/");
   await expect(
     page.getByRole("textbox", { name: "Área de escritura" }),
   ).toBeFocused();
@@ -126,5 +121,55 @@ test("a character composed with a dead key counts as one keystroke", async ({
 
   // No phrase starts with "é", so it is exactly one error
   const errors = page.getByText("Errores", { exact: true }).locator("..");
-  await expect(errors).toHaveText("Errores1");
+  await expect(errors).toHaveText(/^Errores\s*1$/);
+});
+
+test("the first keys typed while the page is still loading count", async ({
+  page,
+}) => {
+  let release = () => {};
+  const loaded = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_app/**/*.js", async (route) => {
+    await loaded;
+    await route.continue();
+  });
+  await page.goto("/leccion/leccion-00/", { waitUntil: "commit" });
+  const text = await targetText(page);
+  await page.getByRole("textbox", { name: "Área de escritura" }).focus();
+  await page.keyboard.type(text.slice(0, 3));
+  await expect(page.locator('[data-char-state="correct"]')).toHaveCount(0);
+
+  release();
+  await expect(page.locator('[data-char-state="correct"]')).toHaveCount(3);
+});
+
+test("the home page says where to start and where to continue", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Empezar la lección 0" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: FIRST }),
+  ).toBeVisible();
+  await passExercise(page);
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Continuar la lección 1" }).click();
+  await expect(page).toHaveURL(/\/leccion\/leccion-01\/$/);
+});
+
+test("the next lesson waits for a result that is still being saved", async ({
+  page,
+}) => {
+  await openLesson(page, FIRST);
+  await page.route("**/api/lessons/results", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    await route.continue();
+  });
+  await typeText(page, await targetText(page));
+  await page.getByRole("button", { name: "Completar" }).click();
+  await expect(page).toHaveURL(/\/leccion\/leccion-01\/$/);
+  await expect(
+    page.getByRole("textbox", { name: "Área de escritura" }),
+  ).toBeFocused();
 });

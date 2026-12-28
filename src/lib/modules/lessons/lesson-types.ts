@@ -23,6 +23,10 @@ export interface Lesson {
   readonly language: Language;
   readonly title: string;
   readonly description: string;
+  /** For the learning path, when the description is too long for a card. */
+  readonly summary?: string;
+  /** The theory in one line, when the description's first sentence isn't it. */
+  readonly headline?: string;
   readonly keys: readonly string[];
   readonly exercises: readonly Exercise[];
   readonly requiredWpm: number;

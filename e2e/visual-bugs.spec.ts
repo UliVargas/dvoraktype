@@ -1,5 +1,11 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { failExercise, openLesson, passExercise, typeText } from "./support/typing";
+import {
+  failExercise,
+  openLesson,
+  passExercise,
+  targetText,
+  typeText,
+} from "./support/typing";
 
 const INTRO = "Introducción al Dvorak";
 const PHONE = { width: 390, height: 844 };
@@ -41,11 +47,11 @@ for (const colorScheme of ["light", "dark"] as const) {
     await failExercise(page);
     await page.goto("/");
 
-    const card = page.getByRole("button", { name: INTRO });
+    const card = page.getByRole("link", { name: INTRO });
     await expect(card).toContainText("En Progreso");
     for (const text of [
       card.getByRole("heading", { name: INTRO }),
-      card.getByText("Este primer ejercicio"),
+      card.getByText("Las vocales van en la mano izquierda"),
       card.getByText("En Progreso"),
     ]) {
       expect(await contrast(text)).toBeGreaterThanOrEqual(4.5);
@@ -60,10 +66,10 @@ for (const colorScheme of ["light", "dark"] as const) {
     await passExercise(page);
     await page.goto("/");
 
-    const card = page.getByRole("button", { name: INTRO });
+    const card = page.getByRole("link", { name: INTRO });
     for (const text of [
       card.getByRole("heading", { name: INTRO }),
-      card.getByText("Este primer ejercicio"),
+      card.getByText("Las vocales van en la mano izquierda"),
       card.getByText("Completado"),
     ]) {
       expect(await contrast(text)).toBeGreaterThanOrEqual(4.5);
@@ -72,46 +78,76 @@ for (const colorScheme of ["light", "dark"] as const) {
 }
 
 for (const [name, path] of [
+  ["the home page", "/"],
   ["a lesson", "/leccion/leccion-00/"],
   ["free practice", "/practica/"],
 ]) {
-  test(`every key can be reached on a phone in ${name}`, async ({ page }) => {
-    await page.setViewportSize(PHONE);
-    await page.goto("/");
-    await page.goto(path);
+  for (const width of [320, PHONE.width, 768]) {
+    test(`the keyboard fits ${width} px in ${name}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: PHONE.height });
+      await page.goto(path);
+      const keys = await page.locator("[data-code]").evaluateAll((elements) =>
+        elements
+          .map((element) => element.getBoundingClientRect())
+          .filter((box) => box.width > 0)
+          .map(({ left, right, width }) => ({ left, right, width })),
+      );
+      expect(keys.length).toBeGreaterThan(45);
+      expect(Math.min(...keys.map((key) => key.left))).toBeGreaterThanOrEqual(
+        0,
+      );
+      expect(Math.max(...keys.map((key) => key.right))).toBeLessThanOrEqual(
+        width,
+      );
+      expect(Math.min(...keys.map((key) => key.width))).toBeGreaterThan(15);
+      // Nothing scrolls sideways
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - innerWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    });
+  }
+}
 
-    const key = (label: string) =>
-      page.getByText(label, { exact: true }).first();
-    for (const label of ["Tab", "Caps", "Backspace"]) {
-      await key(label).scrollIntoViewIfNeeded();
-      const box = (await key(label).boundingBox())!;
-      expect(box.x, label).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width, label).toBeLessThanOrEqual(PHONE.width);
+test("a lesson shows its text and the whole keyboard on a laptop", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/leccion/leccion-00/");
+  const space = (await page.locator('[data-code="Space"]').boundingBox())!;
+  expect(space.y + space.height).toBeLessThanOrEqual(800);
+  await expect(page.getByText("Teoría: Tus dedos descansan")).toBeVisible();
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`pending text, the next key and locked lessons are readable in the ${colorScheme} theme`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/leccion/leccion-00/");
+    for (const text of [
+      page.locator('[data-char-state="pending"]').nth(3),
+      page.locator("[data-target]").first(),
+      page.locator('[data-code="Tab"]'),
+    ]) {
+      expect(await contrast(text)).toBeGreaterThanOrEqual(4.5);
     }
 
-    const scrollers = await key("Tab").evaluate((element) => {
-      let count = 0;
-      for (
-        let e = element.parentElement;
-        e && e !== document.body;
-        e = e.parentElement
-      ) {
-        if (
-          /auto|scroll/.test(getComputedStyle(e).overflowX) &&
-          e.scrollWidth > e.clientWidth
-        )
-          count++;
-      }
-      return count;
-    });
-    expect(scrollers).toBe(1);
+    await page.goto("/");
+    const locked = page.getByRole("link", { name: "Fila guía — Centro" });
+    for (const text of [
+      locked.getByRole("heading"),
+      locked.getByText("Primeros pasos"),
+    ]) {
+      expect(await contrast(text)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 }
 
 test("free practice shows 0% accuracy when every keystroke was wrong", async ({
   page,
 }) => {
-  await page.goto("/");
   await page.goto("/practica/");
   await expect(page.getByText("100%", { exact: true })).toBeVisible();
   await typeText(page, "9");
@@ -158,4 +194,14 @@ test("the results can be reached on a phone held sideways", async ({
     expect(box.y).toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(height);
   }
+});
+
+test("a mistyped space shows a red box as tall as the text", async ({
+  page,
+}) => {
+  await page.goto("/leccion/leccion-00/");
+  const text = await targetText(page);
+  await typeText(page, `${text.slice(0, text.indexOf(" "))}x`);
+  const box = await page.locator('[data-char-state="error"]').boundingBox();
+  expect(box!.height).toBeGreaterThan(20);
 });

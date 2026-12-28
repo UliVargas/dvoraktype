@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { LAYOUT_VARIANT_IDS } from "../keyboard/layout-registry";
 import { lessons } from "./lesson-catalog";
 import {
   evaluateExercise,
+  getLessonById,
   isLessonUnlocked,
+  lessonForLayout,
   lessonStatus,
+  lessonTheory,
   meetsLessonGoals,
   resumePoint,
+  whereToStart,
 } from "./lesson-rules";
 
 const first = lessons[0];
@@ -128,5 +133,62 @@ describe("resumePoint", () => {
       nextExerciseIndex: ids.length - 1,
       isComplete: true,
     });
+  });
+});
+
+describe("whereToStart", () => {
+  const done = (...ids: string[]) =>
+    Object.fromEntries(
+      ids.map((id) => [id, { completed: true, inProgress: false }]),
+    );
+
+  it("sends a new visitor to the first lesson", () => {
+    expect(whereToStart({})).toEqual({ lessonId: "leccion-00", isNew: true });
+  });
+
+  it("continues at the first lesson not completed", () => {
+    expect(whereToStart(done("leccion-00", "leccion-01"))).toEqual({
+      lessonId: "leccion-02",
+      isNew: false,
+    });
+  });
+
+  it("continues the first lesson once it has an attempt", () => {
+    expect(
+      whereToStart({ "leccion-00": { completed: false, inProgress: true } }),
+    ).toEqual({ lessonId: "leccion-00", isNew: false });
+  });
+
+  it("has nowhere to continue when every lesson is completed", () => {
+    expect(whereToStart(done(...lessons.map((l) => l.id)))).toBeNull();
+  });
+});
+
+describe("lessonTheory", () => {
+  it("heads the theory with its first sentence", () => {
+    expect(lessonTheory(getLessonById("leccion-02")!)).toEqual({
+      headline: "Añadimos las teclas exteriores de la fila guía: a, o, n, s.",
+      body: "Con estas diez teclas ya puedes formar muchas palabras en español.",
+    });
+  });
+
+  it("uses the lesson's own headline and keeps the whole text", () => {
+    const lesson = getLessonById("leccion-00")!;
+    expect(lessonTheory(lesson)).toEqual({
+      headline: "Tus dedos descansan en la fila guía.",
+      body: lesson.description,
+    });
+  });
+
+  it("gives every lesson a headline and a body on every layout", () => {
+    for (const variant of LAYOUT_VARIANT_IDS) {
+      for (const lesson of lessons) {
+        const { headline, body } = lessonTheory(
+          lessonForLayout(lesson, variant),
+        );
+        expect(headline, lesson.id).toMatch(/\.$/);
+        expect(body, lesson.id).not.toBe("");
+      }
+    }
   });
 });

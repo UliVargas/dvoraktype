@@ -89,9 +89,10 @@ test("URLs without the trailing slash redirect permanently", async ({
 }) => {
   for (const path of ["/practica", "/sugerencias", "/leccion/leccion-00"]) {
     const response = await get(request, path);
-    expect(response.status(), path).toBe(301);
+    // 308 is a permanent redirect like 301, and it keeps the method
+    expect(response.status(), path).toBe(308);
     expect(
-      new URL(response.headers().location, "http://localhost").pathname,
+      new URL(response.headers().location, `http://localhost${path}`).pathname,
     ).toBe(`${path}/`);
   }
 });
@@ -105,6 +106,52 @@ test("an unknown lesson goes home and an unknown page is a 404", async ({
     "/",
   );
   expect((await get(request, "/no-existe/")).status()).toBe(404);
+});
+
+test("a missing page doesn't create a visitor", async ({ request }) => {
+  const response = await get(request, "/wp-login.php");
+  expect(response.status()).toBe(404);
+  expect(response.headers()["set-cookie"]).toBeUndefined();
+});
+
+test("results are only taken as JSON, from a session, and when they are valid", async ({
+  request,
+  baseURL,
+}) => {
+  const lesson = {
+    lessonId: "leccion-00",
+    exerciseId: "leccion-00-ej-01",
+    wpm: 30,
+    accuracy: 95,
+  };
+  const practice = { wpm: 30, accuracy: 95, elapsedTime: 8000 };
+  const save = async (path: string, data: unknown, type = "application/json") =>
+    (
+      await request.post(path, {
+        data: JSON.stringify(data),
+        headers: { "Content-Type": type, Origin: baseURL! },
+      })
+    ).status();
+
+  expect(await save("/api/lessons/results", lesson)).toBe(401);
+  expect(await save("/api/practice/results", practice)).toBe(401);
+  await request.get("/");
+  for (const [path, result] of [
+    ["/api/lessons/results", lesson],
+    ["/api/practice/results", practice],
+  ] as const) {
+    expect(await save(path, { ...result, wpm: 9999 }), path).toBe(400);
+    expect(await save(path, result, "text/plain"), path).toBe(400);
+  }
+  expect(await save("/api/practice/results", practice)).toBe(200);
+  // The second lesson is still locked
+  expect(
+    await save("/api/lessons/results", {
+      ...lesson,
+      lessonId: "leccion-01",
+      exerciseId: "leccion-01-ej-01",
+    }),
+  ).toBe(403);
 });
 
 test("every sitemap URL answers directly", async ({ request }) => {

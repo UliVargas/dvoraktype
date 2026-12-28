@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { openReady, targetText, typeText } from "./support/typing";
 
 // The feedback quota is per client address: every test brings its own
 test.use({
@@ -12,7 +13,7 @@ test.use({
 test("the chosen layout changes the lessons and survives a reload", async ({
   page,
 }) => {
-  await page.goto("/");
+  await openReady(page, "/");
   const selector = page.getByRole("button", {
     name: "Dvorak Español",
     exact: true,
@@ -32,18 +33,19 @@ test("the chosen layout changes the lessons and survives a reload", async ({
   await page.keyboard.press("Enter");
   await saved;
 
-  const lesson = page.getByRole("button", { name: "Introducción al Dvorak" });
-  await expect(lesson).toContainText("(D H T N S)");
+  // The R key moves away from the home row on this layout
+  const lesson = page.getByRole("link", { name: "Fila superior — Derecha" });
+  await expect(lesson).toContainText("En Dvorak US la R está");
   await page.reload();
   await expect(
     page.getByRole("button", { name: "Dvorak US Internacional" }),
   ).toBeVisible();
-  await expect(lesson).toContainText("(D H T N S)");
+  await expect(lesson).toContainText("En Dvorak US la R está");
 });
 
 test("the chosen theme survives a reload", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
+  await openReady(page, "/");
   const background = () =>
     page
       .locator("html")
@@ -76,3 +78,28 @@ test("feedback that is too short explains why", async ({ page }) => {
     page.getByText("El mensaje debe tener al menos 10 caracteres."),
   ).toBeVisible();
 });
+
+for (const path of ["/leccion/leccion-00/", "/practica/"]) {
+  test(`the keyboard stays hidden after a reload in ${path}`, async ({
+    page,
+  }) => {
+    await openReady(page, path);
+    const keyboard = page.locator("[data-code]").first();
+    await expect(keyboard).toBeVisible();
+    await page.getByRole("button", { name: "Ocultar teclado" }).click();
+    await expect(keyboard).toBeHidden();
+
+    // Hiding it doesn't interrupt the typing
+    await typeText(page, (await targetText(page))[0]);
+    await expect(page.locator('[data-char-state="correct"]')).toHaveCount(1);
+
+    // Neither the server's HTML nor the loaded page shows it
+    await page.goto(path, { waitUntil: "commit" });
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(keyboard).toBeHidden();
+    await page.waitForLoadState("networkidle");
+    await expect(keyboard).toBeHidden();
+    await page.getByRole("button", { name: "Mostrar teclado" }).click();
+    await expect(keyboard).toBeVisible();
+  });
+}

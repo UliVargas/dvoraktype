@@ -24,6 +24,21 @@ export function lessonForLayout(
   };
 }
 
+/** The theory in one line, and the rest of it. */
+export function lessonTheory(lesson: Lesson): {
+  headline: string;
+  body: string;
+} {
+  if (lesson.headline) {
+    return { headline: lesson.headline, body: lesson.description };
+  }
+  const end = lesson.description.indexOf(". ") + 1;
+  return {
+    headline: lesson.description.slice(0, end),
+    body: lesson.description.slice(end + 1),
+  };
+}
+
 /** Keys taught up to and including `lessonId` on `variant`. */
 export function taughtKeys(lessonId: string, variant: LayoutVariant): string[] {
   const allKeys: string[] = [];
@@ -98,6 +113,23 @@ export function lessonStatus(
   return isLessonUnlocked(lessonId, new Set(completed.map((l) => l.id)))
     ? "available"
     : "locked";
+}
+
+/** The lesson to open next, or null when all of them are completed. */
+export function whereToStart(
+  progress: Parameters<typeof lessonStatus>[1],
+): { lessonId: string; isNew: boolean } | null {
+  const next = lessons.find((lesson) => !progress[lesson.id]?.completed);
+  if (!next) return null;
+  return {
+    lessonId: next.id,
+    isNew: next === lessons[0] && !progress[next.id]?.inProgress,
+  };
+}
+
+/** "leccion-03" is lesson 3. */
+export function lessonNumber(lessonId: string): number {
+  return Number(lessonId.replace("leccion-", ""));
 }
 
 /** Where to continue: the first exercise not passed yet, or the last one if all are. */
