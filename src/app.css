@@ -1,8 +1,7 @@
 @import "tailwindcss";
 
-/* Served from this site: importing Google Fonts chained three downloads before
-   the first paint. Latin subset only, which covers Spanish. +layout.svelte
-   preloads these same files: change both together. OFL licences next to them. */
+/* Self-hosted: Google Fonts chained three downloads before the first paint.
+   +layout.svelte preloads these same files: change both together. */
 @font-face {
   font-family: "Inter";
   font-style: normal;

@@ -3,7 +3,7 @@ export interface AppErrorDefinition {
   status: number;
 }
 
-/** An expected failure from the error catalogue. Its message is safe to show. */
+// Its message is safe to show
 export interface AppError extends Error {
   name: "AppError";
   code: string;
@@ -11,7 +11,6 @@ export interface AppError extends Error {
   details?: unknown;
 }
 
-/** Turns a catalogue of definitions into a typed `appError(code)`. */
 export function makeAppErrors<Code extends string>(
   catalogue: Record<Code, AppErrorDefinition>,
 ) {
@@ -30,10 +29,7 @@ export function isAppError(error: unknown): error is AppError {
 
 type Log = (message: string, error: unknown) => void;
 
-/**
- * What to answer for anything a service threw. An unexpected error is logged
- * and replaced with `unexpected`, so its details never reach the visitor.
- */
+// An unexpected error is logged and replaced, so its details never reach the visitor
 export function toAppError(
   error: unknown,
   unexpected: AppError,
@@ -44,7 +40,6 @@ export function toAppError(
   return unexpected;
 }
 
-/** The same, for a form action. */
 export function toFailure(
   error: unknown,
   unexpected: AppError,

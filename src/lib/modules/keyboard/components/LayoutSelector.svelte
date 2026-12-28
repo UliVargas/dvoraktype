@@ -48,13 +48,8 @@
   }
 </script>
 
-<!--
-  Menu button pattern (WAI-ARIA APG): the trigger toggles a menu of radio items.
-  Arrow keys move between items, Escape closes and returns focus to the trigger,
-  and the menu closes when focus leaves it. Safari and macOS Firefox don't focus
-  buttons on click: the focusable container keeps focus inside the menu, so it
-  isn't closed mid-click.
--->
+<!-- Menu button pattern (WAI-ARIA APG). Safari and macOS Firefox don't focus buttons on
+     click: this container takes the focus, so the menu isn't closed mid-click. -->
 <div
   class="relative"
   tabindex="-1"

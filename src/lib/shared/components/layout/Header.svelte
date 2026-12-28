@@ -4,7 +4,6 @@
 
   interface Props {
     pathname: string;
-    /** Layout selector and theme toggle */
     controls: Snippet;
   }
 
@@ -29,8 +28,7 @@
   ]);
 </script>
 
-<!-- On a phone: logo and controls in the first row, the links in the second.
-     A phone on its side is too short to give up the rows a fixed bar takes. -->
+<!-- Not fixed on a phone on its side: it is too short to give up those rows -->
 <header
   class="sticky top-0 z-40 [@media(max-height:480px)]:static border-b-2 border-border bg-surface-card"
 >

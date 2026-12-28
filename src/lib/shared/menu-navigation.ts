@@ -1,8 +1,5 @@
-/**
- * Index of the menu item that should receive focus for a navigation key, or
- * undefined for keys the menu doesn't handle. `current` is -1 when no item has
- * focus: ArrowDown then goes to the first item and ArrowUp to the last.
- */
+// `current` is -1 when no item has the focus. Undefined for the keys the menu
+// doesn't handle.
 export function nextMenuIndex(
   key: string,
   current: number,

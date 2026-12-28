@@ -151,7 +151,7 @@ describe.skipIf(!testDatabaseUrl)("losing the connection (Postgres)", () => {
   );
 });
 
-/** A proxy to the test database; `forward` may change or hold back what is sent. */
+// `forward` may change or hold back what is sent
 async function openProxy(
   forward: (data: Buffer, incoming: Socket) => Buffer | undefined,
 ) {

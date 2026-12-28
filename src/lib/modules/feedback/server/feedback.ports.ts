@@ -4,11 +4,10 @@ export interface FeedbackRepository {
   create(visitorId: string, feedback: Feedback): Promise<void>;
 }
 
-/** Counts attempts per key within a time window. */
 export interface AttemptLimiter {
-  /** Records an attempt for every key, or for none when any is over its limit. */
+  // Records an attempt for every key, or for none when any is over its limit.
   takeAll(keys: readonly string[]): boolean;
-  /** Gives back attempts that did not complete. */
+  // Gives back attempts that did not complete.
   release(keys: readonly string[]): void;
 }
 

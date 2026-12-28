@@ -7,23 +7,20 @@ import type {
 
 export interface LessonsRepository {
   listProgress(visitorId: string): Promise<LessonProgress[]>;
-  /** Most recent first. */
+  // Most recent first.
   listPassedExerciseIds(
     visitorId: string,
     lessonId: string,
     ctx?: TransactionContext,
   ): Promise<string[]>;
-  /**
-   * Counts an attempt and keeps the best scores. Inside a transaction it also
-   * locks the visitor's progress in this lesson until the transaction ends.
-   */
+  // Inside a transaction it also locks the visitor's progress in this lesson
   recordAttempt(
     visitorId: string,
     lessonId: string,
     result: TypingResult,
     ctx?: TransactionContext,
   ): Promise<void>;
-  /** Stores the latest result. A passed exercise stays passed. */
+  // Stores the latest result. A passed exercise stays passed.
   saveExercise(
     visitorId: string,
     exercise: TypingResult & {
@@ -41,11 +38,11 @@ export interface LessonsRepository {
 }
 
 export interface LessonsService {
-  /** Progress by lesson id. Lessons never tried are missing. */
+  // Progress by lesson id. Lessons never tried are missing.
   getProgress(visitorId: string): Promise<Record<string, LessonProgress>>;
   isUnlocked(visitorId: string, lessonId: string): Promise<boolean>;
   getState(visitorId: string, lessonId: string): Promise<LessonState>;
-  /** Throws LESSON_LOCKED or EXERCISE_NOT_FOUND, and then saves nothing. */
+  // Throws LESSON_LOCKED or EXERCISE_NOT_FOUND, and then saves nothing.
   saveExerciseResult(
     visitorId: string,
     lessonId: string,

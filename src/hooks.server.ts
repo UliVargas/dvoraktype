@@ -15,7 +15,7 @@ import {
 import { normalizeForwardedOrigin } from "#lib/shared/server/http/forwarded-headers.ts";
 import { makeCloseBeforeExit } from "#lib/shared/server/shutdown.ts";
 
-/** Runs before the server listens; if it throws, the process ends. */
+// If it throws, the process ends before listening
 export const init: ServerInit = async () => {
   // In development `pnpm db:migrate` applies the migrations
   if (building || dev) return;
@@ -25,10 +25,8 @@ export const init: ServerInit = async () => {
     throw new Error("DATABASE_URL is required in production");
   }
 
-  // Transient failures are retried 7 times with 45 s of backoff in total: the
-  // database still booting (each connection attempt is bounded at 10 s), a
-  // table lock held by live traffic (5 s per attempt), or another instance
-  // holding the migration lock (60 s per attempt). See migrate.ts.
+  // 45 s of backoff in total: the database may be booting, a table locked by live
+  // traffic, or another instance migrating.
   await retryWithBackoff(
     () => runMigrations(connectionString, join(process.cwd(), "drizzle")),
     {

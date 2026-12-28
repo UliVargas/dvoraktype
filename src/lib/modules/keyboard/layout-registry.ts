@@ -1,7 +1,3 @@
-// Single source of truth for every layout: routes, keyboard, API and validation
-// read it from here. To add one, define its KeyboardLayout, add its id to
-// LayoutVariant and register it below.
-
 import { esDvorakLayout } from "./layouts/es-dvorak-xkb";
 import { latamDvorakLayout } from "./layouts/latam-dvorak-xkb";
 import { usDvorakIntlLayout } from "./layouts/us-dvorak-intl";
@@ -15,19 +11,17 @@ import type { KeyboardLayout, LayoutVariant } from "./keyboard-types";
 
 export interface LayoutDefinition {
   readonly layout: KeyboardLayout;
-  /** Character → keys pressed in sequence to type it (dead key first). */
+  // Character → keys pressed in sequence to type it (dead key first).
   readonly deadKeyCompositions: Readonly<Record<string, readonly string[]>>;
   readonly config: LayoutVariantConfig;
-  /** Short label for the layout selector menu. */
   readonly menuLabel: string;
-  /**
-   * Characters this layout can only type through OS-specific combinations
-   * (e.g. AltGr/Option) that the on-screen keyboard can't show.
-   */
+  // Typed through OS combinations (AltGr/Option) the on-screen keyboard can't show
   readonly unsupportedChars: readonly string[];
 }
 
-/** Accented vowels: the dead key comes first, then the vowel. */
+// ─── Registry ───
+
+// The dead key comes first
 function accentCompositions(acute: string, diaeresis: string) {
   const compositions: Record<string, string[]> = {};
   for (const [accented, base] of [
@@ -49,6 +43,7 @@ function accentCompositions(acute: string, diaeresis: string) {
   return compositions;
 }
 
+// A new layout also needs its KeyboardLayout and its id in LayoutVariant
 const LAYOUT_REGISTRY = {
   "es-dvorak-xkb": {
     layout: esDvorakLayout,
@@ -90,10 +85,12 @@ export function isLayoutVariant(value: unknown): value is LayoutVariant {
   );
 }
 
-/** The definition for `variant`, or the default layout's for unknown ids. */
+// Unknown ids get the default layout
 export function getLayoutDefinition(variant: string): LayoutDefinition {
   return LAYOUT_REGISTRY[isLayoutVariant(variant) ? variant : DEFAULT_LAYOUT];
 }
+
+// ─── Keys of a character ───
 
 const charToCodeCache = new Map<LayoutVariant, ReadonlyMap<string, string>>();
 
@@ -114,7 +111,7 @@ function charToCode(variant: LayoutVariant): ReadonlyMap<string, string> {
   return map;
 }
 
-/** The keys to press for `char`, in order, as event.code values. */
+// event.code values, in the order they are pressed
 export function getKeyCodesForChar(
   variant: LayoutVariant,
   char: string,

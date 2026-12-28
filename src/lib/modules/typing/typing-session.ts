@@ -1,15 +1,5 @@
 import { type CharState, type TypingStats } from "./typing-types";
 
-// The typing engine, free of any interface.
-//
-// - The clock starts with the first keystroke.
-// - WPM = (correct characters / 5) / minutes, rounded: a "word" is 5
-//   characters, the usual convention.
-// - Accuracy = correct characters / keystrokes × 100, rounded. A wrong one
-//   counts and doesn't move the cursor: only the right one goes on.
-//
-// Text and input are normalized to NFC, so "a" + U+0301 matches "á".
-
 export interface TypingSession {
   targetChars: string[];
   currentIndex: number;
@@ -21,6 +11,7 @@ export interface TypingSession {
   charStates: CharState[];
 }
 
+// NFC, so "a" + U+0301 matches "á"
 const toChars = (text: string) => Array.from(text.normalize("NFC"));
 
 export function createTypingSession(targetText: string): TypingSession {
@@ -37,10 +28,7 @@ export function createTypingSession(targetText: string): TypingSession {
   };
 }
 
-/**
- * Applies typed text to the session, character by character and in order.
- * Mutates the session in place so a reactive store only updates what changed.
- */
+// In place, so a reactive store only updates what changed
 export function typeText(session: TypingSession, text: string, now: number) {
   for (const typedChar of toChars(text)) {
     if (session.isFinished) return;
@@ -57,6 +45,7 @@ export function typeText(session: TypingSession, text: string, now: number) {
         session.isFinished = true;
       }
     } else {
+      // Counts, and the cursor waits for the right one
       session.charStates[index] = "error";
       session.errorChars++;
     }
@@ -67,6 +56,7 @@ export function computeStats(session: TypingSession, now: number): TypingStats {
   const elapsedTime = session.startTime === 0 ? 0 : now - session.startTime;
   const elapsedMinutes = elapsedTime / 60000;
   return {
+    // A word is 5 characters, the usual convention
     wpm:
       elapsedMinutes > 0
         ? Math.max(0, Math.round(session.correctChars / 5 / elapsedMinutes))

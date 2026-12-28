@@ -1,10 +1,10 @@
 import { createContext } from "svelte";
 
-/** Light or dark theme. The script in app.html applies the saved one before the first paint. */
+// app.html applies the saved theme before the first paint
 export class Theme {
   isDark = $state(false);
 
-  /** Reads what app.html decided; call it once mounted. */
+  // Call it once mounted
   sync() {
     this.isDark = document.documentElement.classList.contains("dark");
   }

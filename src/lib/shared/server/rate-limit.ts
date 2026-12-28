@@ -1,6 +1,4 @@
-// In-memory fixed-window rate limiter.
-// Good enough for a single instance; state resets on restart and is
-// not shared between replicas.
+// In memory: it resets on restart and isn't shared between replicas
 
 interface RateLimiterOptions {
   limit: number;
@@ -22,7 +20,6 @@ export function createRateLimiter({
   };
 
   return {
-    /** Records an attempt for `key`; false when the key is over its limit. */
     take(key: string): boolean {
       const time = now();
       prune(time);
@@ -35,10 +32,7 @@ export function createRateLimiter({
       w.count++;
       return true;
     },
-    /**
-     * Records an attempt for every key, or for none of them when any key is
-     * over its limit, so one exhausted key never burns another key's quota.
-     */
+    // All or none, so one exhausted key never burns another key's quota
     takeAll(keys: readonly string[]): boolean {
       const time = now();
       prune(time);
@@ -52,7 +46,7 @@ export function createRateLimiter({
       }
       return true;
     },
-    /** Gives back attempts that were recorded but did not complete. */
+    // Gives back attempts that didn't complete
     release(keys: readonly string[]) {
       for (const key of keys) {
         const w = windows.get(key);

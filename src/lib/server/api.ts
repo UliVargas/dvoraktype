@@ -11,11 +11,7 @@ interface ApiEvent {
   url: URL;
 }
 
-/**
- * An endpoint that takes JSON from a visitor who already has a session. All of
- * its errors are answered here; the ones that aren't in the catalogue are
- * logged and answered as `unexpected`.
- */
+// Errors outside the catalogue are logged and answered as `unexpected`
 export function sessionApiRoute<Input>(
   schema: z.ZodType<Input>,
   unexpected: ErrorCode,

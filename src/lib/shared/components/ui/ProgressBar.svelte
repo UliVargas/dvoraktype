@@ -1,6 +1,6 @@
 <script lang="ts">
   interface Props {
-    /** From 0 to 100 */
+    // From 0 to 100
     value: number;
     label: string;
   }

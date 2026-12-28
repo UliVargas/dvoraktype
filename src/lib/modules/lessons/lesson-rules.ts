@@ -2,11 +2,12 @@ import type { LayoutVariant } from "../keyboard/keyboard-types";
 import { lessons } from "./lesson-catalog";
 import type { Lesson } from "./lesson-types";
 
+// ─── Contents ───
+
 export function getLessonById(lessonId: string): Lesson | undefined {
   return lessons.find((lesson) => lesson.id === lessonId);
 }
 
-/** `lesson` as seen on `variant`: its texts, keys and exercise contents for that layout. */
 export function lessonForLayout(
   lesson: Lesson,
   variant: LayoutVariant,
@@ -24,7 +25,6 @@ export function lessonForLayout(
   };
 }
 
-/** The theory in one line, and the rest of it. */
 export function lessonTheory(lesson: Lesson): {
   headline: string;
   body: string;
@@ -39,7 +39,6 @@ export function lessonTheory(lesson: Lesson): {
   };
 }
 
-/** Keys taught up to and including `lessonId` on `variant`. */
 export function taughtKeys(lessonId: string, variant: LayoutVariant): string[] {
   const allKeys: string[] = [];
   for (const lesson of lessons) {
@@ -49,8 +48,9 @@ export function taughtKeys(lessonId: string, variant: LayoutVariant): string[] {
   return [...new Set(allKeys)];
 }
 
-// Progress. The client only reports what was typed; the server decides
-// with these rules whether that passes and which lessons are open.
+// ─── Goals and progress ───
+
+// The client only reports what was typed: the server decides with these rules.
 
 export function meetsLessonGoals(
   lesson: Lesson,
@@ -66,7 +66,7 @@ export interface ExerciseEvaluation {
   isLastExercise: boolean;
 }
 
-/** Returns null when the exercise does not belong to the lesson. */
+// Null when the exercise isn't one of the lesson's
 export function evaluateExercise(
   lessonId: string,
   exerciseId: string,
@@ -84,7 +84,7 @@ export function evaluateExercise(
   };
 }
 
-/** The first lesson is always open; every other one needs the previous lesson completed. */
+// The first lesson is always open
 export function isLessonUnlocked(
   lessonId: string,
   completedLessonIds: ReadonlySet<string>,
@@ -97,7 +97,6 @@ export function isLessonUnlocked(
 
 export type LessonStatus = "locked" | "available" | "in-progress" | "completed";
 
-/** How a lesson looks in the learning path, from the visitor's progress by lesson id. */
 export function lessonStatus(
   lessonId: string,
   progress: Readonly<
@@ -113,7 +112,7 @@ export function lessonStatus(
     : "locked";
 }
 
-/** The lesson to open next, or null when all of them are completed. */
+// Null when all of them are completed
 export function whereToStart(
   progress: Parameters<typeof lessonStatus>[1],
 ): { lessonId: string; isNew: boolean } | null {
@@ -125,12 +124,11 @@ export function whereToStart(
   };
 }
 
-/** "leccion-03" is lesson 3. */
 export function lessonNumber(lessonId: string): number {
   return Number(lessonId.replace("leccion-", ""));
 }
 
-/** Where to continue: the first exercise not passed yet, or the last one if all are. */
+// The last exercise when all of them are passed
 export function resumePoint(
   lesson: Lesson,
   passedExerciseIds: ReadonlySet<string>,

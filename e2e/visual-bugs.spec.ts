@@ -10,7 +10,7 @@ import {
 const INTRO = "Introducción al Dvorak";
 const PHONE = { width: 390, height: 844 };
 
-/** WCAG contrast of an element's text against the first opaque background behind it. */
+// WCAG contrast of an element's text against the first opaque background behind it.
 const contrast = (locator: Locator) =>
   locator.evaluate((element) => {
     const context = document

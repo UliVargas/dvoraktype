@@ -21,14 +21,8 @@ interface Journal {
   entries: { idx: number; when: number; tag: string }[];
 }
 
-/**
- * Applies pending Drizzle migrations from `migrationsFolder`.
- *
- * Databases created with `drizzle-kit push` have the initial tables but no
- * migration history, so replaying 0000 would fail with "relation already
- * exists". In that case the initial migration is recorded as applied first
- * (baseline) and only later migrations run.
- */
+// `drizzle-kit push` leaves the initial tables without a history, and replaying
+// 0000 would fail: it is recorded as applied and only later migrations run.
 export async function runMigrations(
   connectionString: string,
   migrationsFolder: string,
@@ -46,9 +40,8 @@ export async function runMigrations(
     // Don't wait forever behind an instance that is stuck holding the lock...
     await client`select set_config('lock_timeout', ${String(Math.trunc(advisoryLockTimeoutMs))}, false)`;
     await client`select pg_advisory_lock(${MIGRATION_LOCK_ID})`;
-    // ...and once it's ours, keep table-lock waits short: while an ALTER waits
-    // for its exclusive lock, other queries on that table queue behind it.
-    // A timed-out migration rolls back and is retried (55P03, see retry.ts).
+    // ...and once it's ours, keep table-lock waits short: a waiting ALTER queues every
+    // other query on its table. A timed-out migration is retried (55P03, retry.ts).
     await client`select set_config('lock_timeout', '5s', false)`;
     await baselineIfNeeded(client, migrationsFolder);
     await migrate(drizzle(client), { migrationsFolder });

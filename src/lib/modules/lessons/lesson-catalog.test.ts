@@ -15,9 +15,8 @@ function isTypeable(variant: LayoutVariant, char: string): boolean {
   );
 }
 
-// Before the Shift lesson, exercises may only use the keys taught so far
-// (or characters composed from them with a dead key); from it on, anything
-// the layout can type is fair game.
+// Before the Shift lesson, only keys taught so far or characters composed from
+// them with a dead key; from it on, anything the layout can type.
 function untaughtChars(variant: LayoutVariant, lessonId: string, text: string) {
   const taught = taughtKeys(lessonId, variant);
   if (taught.includes("Shift")) {
@@ -107,9 +106,8 @@ describe("lessons per layout", () => {
 const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
 
 describe("difficulty curve", () => {
-  // Production data (2026-10-28): attempts per lesson climbed from 3 to 18.7 by
-  // lesson 05 and half the learners stopped there; engaged learners' median
-  // free-practice speed was 19 WPM. Requirements now rise gently.
+  // By lesson 05 attempts had climbed from 3 to 18.7 and half the learners had
+  // stopped (production data, 2026-10-28), so the goals rise gently.
   it("starts within reach of someone new to Dvorak", () => {
     expect(lessons[0].requiredWpm).toBeLessThanOrEqual(6);
     expect(lessons[0].requiredAccuracy).toBeLessThanOrEqual(70);

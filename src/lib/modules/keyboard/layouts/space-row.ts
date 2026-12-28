@@ -1,6 +1,5 @@
 import type { KeyDef } from "../keyboard-types";
 
-/** The same space bar on every layout. */
 export const spaceRow: readonly KeyDef[] = [
   {
     key: " ",

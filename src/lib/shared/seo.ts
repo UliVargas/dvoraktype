@@ -7,7 +7,7 @@ export const DEFAULT_DESCRIPTION =
 
 export type PageUrl = Pick<URL, "origin" | "pathname">;
 
-/** Canonical URL of a page: origin and path, without query string or hash. */
+// Without query string or hash
 export function canonicalUrl(url: PageUrl): string {
   return `${url.origin}${url.pathname}`;
 }
@@ -15,7 +15,7 @@ export function canonicalUrl(url: PageUrl): string {
 export type MetaTag =
   { name: string; content: string } | { property: string; content: string };
 
-/** Title and tags of a page. What a page leaves out gets the site's defaults. */
+// What a page leaves out gets the site's defaults
 export function pageMeta(
   page: { title: string; description: string } | undefined,
   url: PageUrl,
@@ -47,7 +47,7 @@ export function pageMeta(
   };
 }
 
-/** The site as structured data, ready for a <script type="application/ld+json">. */
+// It goes inside a <script>, hence the escaped <
 export function siteJsonLd(origin: string): string {
   return JSON.stringify({
     "@context": "https://schema.org",

@@ -1,10 +1,8 @@
 export type JsonBody =
   { ok: true; value: unknown } | { ok: false; error: string };
 
-/**
- * Parses a request body that must be JSON. Browsers can't send that content
- * type cross-site without a CORS preflight, which this site never grants.
- */
+// Browsers can't send this content type cross-site without a CORS preflight, which
+// this site never grants.
 export function parseJsonBody(
   contentType: string | null,
   body: string,

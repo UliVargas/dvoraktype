@@ -56,9 +56,8 @@ export const actions: Actions = {
       return fail(failure.status, { error: failure.message });
     }
 
-    // TEMPORARY (2026-10-28): find out which X-Forwarded-For entry Railway's
-    // edge leaves for the client, to confirm TRUSTED_PROXY_HOPS. Remove once known.
-    // Logged after the rate limit, so at most 5 lines per client and hour.
+    // TEMPORARY (2026-10-28): confirms TRUSTED_PROXY_HOPS against Railway's edge. After
+    // the rate limit, so at most 5 lines per client and hour.
     console.log(
       "[ip-diagnostic]",
       JSON.stringify({

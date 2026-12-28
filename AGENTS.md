@@ -30,7 +30,7 @@ Aplicación web en español para aprender mecanografía en teclado Dvorak (Espa�
 - Flujo ODD + Engram (proyecto de Engram: `dvoraktype`).
 - Commits: Conventional Commits, primera línea de máximo 72 caracteres. Nunca `Co-Authored-By` ni atribución de IA. Nunca `--no-verify`. Commit y push solo cuando lo pida. Sin PR: rama y merge a `main`.
 - Test-first cuando hay runner: prueba en ROJO, luego VERDE; una prueba por regla, por la interfaz pública; repositorios contra base de datos real; estado temporal fuera del repo.
-- Comentarios: solo lo necesario, sin repetir la firma.
+- Comentarios: con `//`, de una o dos líneas, y solo para un porqué no evidente, una regla o una trampa. Sin JSDoc, sin encabezados que describan el archivo y sin contar lo que hace el código. En archivos largos, un banner por bloque: `// ─── Título ───`.
 - Secretos: nunca leas `.env` ni archivos locales con secretos, ni ejecutes `env` o `printenv`. Solo `.env.example` se versiona.
 - `patches/postgres@3.4.9.patch` corrige el driver cuando se corta una conexión (sin él, un corte durante una transacción tumba el servidor). Al subir de versión, `connection-loss.test.ts` dice si el parche sigue haciendo falta.
 - Dependencias: nada con menos de 24 h de publicado; no actualices versiones mayores sin decisión explícita.

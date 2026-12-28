@@ -3,7 +3,7 @@
   import TypingChar from "./TypingChar.svelte";
 
   interface Props {
-    /** A new session empties the input and takes the focus */
+    // A new session empties the input and takes the focus
     session: TypingSession;
     onType: (text: string) => void;
   }
@@ -31,9 +31,7 @@
     input.focus();
   });
 
-  // Takes whatever the hidden input holds and types it. The input is the single
-  // source of truth and is emptied right away, so a late duplicate event finds
-  // nothing to process.
+  // The input is emptied right away, so a late duplicate event finds nothing
   function consumeInput() {
     const text = input.value;
     if (!text) return;
@@ -41,10 +39,8 @@
     onType(text);
   }
 
-  // Dead keys and IMEs are handled through composition: text typed while a
-  // composition is in progress is provisional and arrives on compositionend.
-  // Anything else, including a composed character delivered as plain input,
-  // is typed right away.
+  // Text typed during a composition (dead keys, IMEs) is provisional and arrives
+  // on compositionend. A composed character sent as plain input is typed now.
   function onInput(event: Event) {
     if ((event as InputEvent).isComposing || isComposing) return;
     consumeInput();

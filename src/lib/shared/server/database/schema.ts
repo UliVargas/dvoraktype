@@ -95,7 +95,7 @@ export const freePracticeStats = pgTable(
     language: text("language").notNull(), // 'es' or 'en'
     wpm: integer("wpm").notNull(),
     accuracy: integer("accuracy").notNull(),
-    duration: integer("duration").notNull(), // duration in seconds
+    duration: integer("duration").notNull(), // seconds
     createdAt: createdAt(),
   },
   (table) => [

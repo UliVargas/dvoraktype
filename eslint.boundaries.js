@@ -1,6 +1,3 @@
-// Dependency rules between layers (see "Arquitectura" in AGENTS.md).
-// Checked by src/lib/shared/architecture-rules.test.ts.
-//
 // ESLint replaces a rule's options when several configs match a file, so each
 // kind of file gets its full list of bans here and belongs to one kind only.
 

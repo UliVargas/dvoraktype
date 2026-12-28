@@ -1,8 +1,3 @@
-/**
- * - es-dvorak-xkb: Spanish Dvorak (Linux XKB)
- * - us-dvorak-intl: US Dvorak, International
- * - latam-dvorak-xkb: Latin American Dvorak (Linux XKB)
- */
 export type LayoutVariant =
   "es-dvorak-xkb" | "us-dvorak-intl" | "latam-dvorak-xkb";
 

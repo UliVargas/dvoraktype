@@ -5,11 +5,7 @@ interface CloseBeforeExitDeps {
   log: (message: string) => void;
 }
 
-/**
- * Last step of a graceful shutdown, once the server has no requests left:
- * release what keeps the process alive, then exit. If that fails or takes
- * longer than `timeoutMs`, exit with an error instead of hanging.
- */
+// If it fails or takes longer than `timeoutMs`, exit with an error, don't hang
 export function makeCloseBeforeExit({
   close,
   timeoutMs,

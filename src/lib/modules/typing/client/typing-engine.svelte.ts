@@ -1,10 +1,9 @@
 import { computeStats, createTypingSession, typeText } from "../typing-session";
 import type { TypingStats } from "../typing-types";
 
-/** One text being typed, from the first keystroke to the last. */
 export class TypingEngine {
   session = $state(createTypingSession(""));
-  /** Null until the first keystroke. */
+  // Null until the first keystroke.
   stats: TypingStats | null = $state.raw(null);
   #onComplete: (stats: TypingStats) => void;
 
@@ -13,7 +12,7 @@ export class TypingEngine {
     this.#onComplete = onComplete;
   }
 
-  /** The character to type now; empty once the text is finished. */
+  // Empty once the text is finished
   get nextChar(): string {
     return this.session.targetChars[this.session.currentIndex] ?? "";
   }

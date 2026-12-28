@@ -1,8 +1,4 @@
-// Retrying database work at startup.
-// Only transient failures are retried: a database that is still booting or
-// briefly unreachable, or a migration that timed out waiting for a table
-// lock held by live traffic. Anything else (bad SQL, wrong password, a
-// failing migration) fails immediately.
+// Anything else (bad SQL, a wrong password, a failing migration) fails at once
 
 const TRANSIENT_CODES = new Set([
   "ECONNREFUSED",
@@ -15,7 +11,7 @@ const TRANSIENT_CODES = new Set([
   "55P03", // lock_not_available: a migration timed out waiting for a table lock
 ]);
 
-/** The first error code in the error's `cause` chain (drizzle wraps driver errors). */
+// drizzle wraps the driver's errors, so the code may be in a `cause`
 export function dbErrorCode(error: unknown): string | undefined {
   for (let e = error, depth = 0; e && depth < 5; depth++) {
     const code = (e as { code?: unknown }).code;
@@ -41,7 +37,6 @@ interface RetryOptions {
 const defaultSleep = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-/** Runs `fn`, retrying transient database errors with exponential backoff. */
 export async function retryWithBackoff<T>(
   fn: () => Promise<T>,
   { attempts, baseMs, maxMs, sleep = defaultSleep, onRetry }: RetryOptions,

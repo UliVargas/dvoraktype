@@ -1,11 +1,8 @@
 import type { FingerName, LayoutVariant } from "./keyboard-types";
 import { getKeyCodesForChar, getLayoutDefinition } from "./layout-registry";
 
-/**
- * Keys to press for `char`, by event.code, with the finger that presses each:
- * its dead key first when it needs one. A shifted key also marks the Shift of
- * the opposite hand, which is the one touch typists hold.
- */
+// The dead key goes first. A shifted key also marks the Shift of the opposite
+// hand, the one touch typists hold.
 export function keysToPress(
   variant: LayoutVariant,
   char: string,

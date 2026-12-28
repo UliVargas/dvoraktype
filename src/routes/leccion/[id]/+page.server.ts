@@ -23,9 +23,8 @@ export const load: PageServerLoad = async (event) => {
     },
   };
 
-  // With the database down nothing can be saved anyway (saving reports it), so
-  // the page degrades to an unlocked lesson starting at its first exercise.
-  // One fallback for both reads: a hung database is only waited for once.
+  // One fallback for both reads: a hung database is only waited for once. Saving
+  // reports that it is down.
   const progress = await withFallback(
     async () => {
       // A locked lesson still renders (title, theory, how to unlock it) so the

@@ -12,7 +12,6 @@ export interface TypingResult {
   accuracy: number;
 }
 
-/** Where a visitor stands in one lesson. */
 export interface LessonState {
   nextExerciseIndex: number;
   completedExercises: string[];

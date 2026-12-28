@@ -1,6 +1,5 @@
 import type { AppError } from "../errors/app-error";
 
-/** The envelope every endpoint of the API answers with. */
 export const apiSuccess = (data: unknown = null): Response =>
   Response.json({ success: true, data, timestamp: new Date().toISOString() });
 

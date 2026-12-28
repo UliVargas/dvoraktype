@@ -7,7 +7,6 @@
 
   interface Props {
     layout: KeyboardLayout;
-    /** Character to type now; its keys are filled with their finger's colour */
     targetChar?: string;
   }
 

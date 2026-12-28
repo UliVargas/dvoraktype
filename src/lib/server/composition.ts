@@ -16,9 +16,7 @@ import { makePracticeRepository } from "../modules/practice/server/practice.repo
 import { makePracticeService } from "../modules/practice/server/practice.service";
 import { makeVisitorsRepository } from "../modules/visitors/server/visitors.repository";
 
-// The only place that wires adapters into services. Routes take them from here.
-
-/** For the health check. */
+// For the health check.
 export const pingDatabase = pingDb;
 
 const visitors = makeVisitorsRepository(db);

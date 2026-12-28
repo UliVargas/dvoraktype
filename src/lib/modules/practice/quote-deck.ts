@@ -18,11 +18,8 @@ const pick = (from: readonly Quote[]): Quote =>
 
 export const randomQuote = (): Quote => pick(quotes);
 
-/**
- * Deals the phrases after `first` in random order, each one once before any
- * comes back. They are told apart by their text: `first` is a copy when it
- * comes from the server.
- */
+// Each phrase comes once before any repeats. They are compared by text: `first`
+// is a copy when it comes from the server.
 export function makeQuoteDeck(
   first: Quote,
   list: readonly Quote[] = quotes,

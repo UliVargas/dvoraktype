@@ -1,7 +1,6 @@
 import { createContext } from "svelte";
 import type { LayoutVariant } from "../keyboard-types";
 
-/** The layout the visitor practises on, saved in their anonymous session. */
 export class LayoutPreference {
   variant: LayoutVariant = $state()!;
 

@@ -3,13 +3,13 @@ import { expect, type Page } from "@playwright/test";
 const typingArea = (page: Page) =>
   page.getByRole("textbox", { name: "Área de escritura" });
 
-/** Opens a page and waits for its code, which buttons and menus need to work. */
+// Buttons and menus need the page's code
 export async function openReady(page: Page, path: string) {
   await page.goto(path);
   await page.waitForLoadState("networkidle");
 }
 
-/** The text to type, as screen readers get it. */
+// The text to type, as screen readers get it.
 export async function targetText(page: Page): Promise<string> {
   const id = await typingArea(page).getAttribute("aria-describedby");
   const text = await page.locator(`[id="${id}"]`).textContent();
@@ -37,7 +37,7 @@ export async function passExercise(page: Page) {
   await saved;
 }
 
-/** One wrong keystroke per character: 50% accuracy, below every lesson's goal. */
+// One wrong keystroke per character: 50% accuracy, below every lesson's goal
 export async function failExercise(page: Page) {
   const saved = resultSaved(page);
   const text = await targetText(page);
@@ -48,7 +48,7 @@ export async function failExercise(page: Page) {
   await saved;
 }
 
-/** Opens a lesson from the home page, which is where visitors get their session. */
+// The home page is where visitors get their session
 export async function openLesson(page: Page, title: string) {
   await page.goto("/");
   await page.getByRole("link", { name: title }).click();

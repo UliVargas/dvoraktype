@@ -1,7 +1,4 @@
-// Anonymous session cookie.
-// The session id is the only credential a visitor has, so it is
-// httpOnly, never sent cross-site on POSTs, and must be a UUID we
-// issued: anything else is discarded instead of stored as a user id.
+// The only credential a visitor has: anything but a UUID is discarded
 
 export const SESSION_COOKIE = "sessionId";
 
@@ -10,7 +7,7 @@ const UUID_PATTERN =
 
 export interface SessionCookieOptions {
   path: string;
-  /** Seconds */
+  // Seconds
   maxAge: number;
   httpOnly: boolean;
   sameSite: "lax";
@@ -37,28 +34,20 @@ export function sessionCookieOptions(secure: boolean): SessionCookieOptions {
   };
 }
 
-/** The current session id, or undefined when missing or malformed. */
 export function getSessionId(cookies: CookieJar): string | undefined {
   const value = cookies.get(SESSION_COOKIE);
   return value && isValidSessionId(value) ? value : undefined;
 }
 
-/**
- * Returns the session id, issuing a new one when needed. The cookie is
- * always re-set so sessions created before the flags existed get them too.
- */
+// Always set again, so cookies from before the flags existed get them too
 export function ensureSessionId(cookies: CookieJar, secure: boolean): string {
   const sessionId = getSessionId(cookies) ?? crypto.randomUUID();
   cookies.set(SESSION_COOKIE, sessionId, sessionCookieOptions(secure));
   return sessionId;
 }
 
-/**
- * Like ensureSessionId, but once per request: on a first visit the layout and
- * page loads run in parallel, and each would otherwise mint its own id and
- * create a user row for it. The first caller keeps the id in the request's
- * locals; the others reuse it.
- */
+// On a first visit the layout and page loads run in parallel: without this, each
+// one would mint its own id and create a user.
 export function ensureRequestSessionId(
   event: { cookies: CookieJar; locals: { sessionId?: string } },
   secure: boolean,

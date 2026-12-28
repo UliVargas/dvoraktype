@@ -11,7 +11,7 @@
     passed: boolean;
     stats: TypingStats;
     nextLabel: string;
-    /** Set when saving the result failed, so the visitor knows it wasn't kept */
+    // Set when saving the result failed, so the visitor knows it wasn't kept
     saveError?: string;
     onRetry: () => void;
     onNext: () => void;

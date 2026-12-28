@@ -1,6 +1,5 @@
 import { makeAppErrors } from "../shared/server/errors/app-error";
 
-/** Every failure a service or a route can answer with. */
 export const appError = makeAppErrors({
   SESSION_REQUIRED: {
     status: 401,

@@ -100,7 +100,6 @@ describe("Latin American Dvorak (XKB latam dvorak)", () => {
     expect(getLayoutDefinition(latam).menuLabel).toBe("Dvorak Latam");
   });
 
-  // "los signos de puntuación si cambian ligeramente (¨,´,¿,¡)"
   it("puts ¿ and ¡ on the key right of 0 (¿ unshifted, ¡ with Shift)", () => {
     expect(getKeyCodesForChar(latam, "¿")).toEqual(["Equal"]);
     expect(getKeyCodesForChar(latam, "¡")).toEqual(["Equal"]);

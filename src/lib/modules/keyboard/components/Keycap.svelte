@@ -3,7 +3,7 @@
 
   interface Props {
     key: KeyDef;
-    /** Finger that has to press this key now, if it is one of the next ones */
+    // Finger that has to press this key now, if it is one of the next ones
     target?: FingerName;
     isPressed: boolean;
   }
