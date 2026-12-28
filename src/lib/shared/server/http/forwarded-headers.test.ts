@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
   clientIp,
-  keepFirstForwardedOrigin,
+  normalizeForwardedOrigin,
   parseTrustedProxyHops,
 } from "./forwarded-headers";
 
-describe("keepFirstForwardedOrigin", () => {
+describe("normalizeForwardedOrigin", () => {
   it("keeps the first value of a list and leaves the rest alone", () => {
     const headers = {
       "x-forwarded-proto": "https, http",
       "x-forwarded-host": "dvoraktype.com,proxy.internal",
       "x-forwarded-for": "1.1.1.1, 2.2.2.2",
     };
-    keepFirstForwardedOrigin(headers);
+    normalizeForwardedOrigin(headers);
     expect(headers).toEqual({
       "x-forwarded-proto": "https",
       "x-forwarded-host": "dvoraktype.com",
@@ -20,10 +20,13 @@ describe("keepFirstForwardedOrigin", () => {
     });
   });
 
-  it("adds nothing when the headers are missing", () => {
-    const headers = {};
-    keepFirstForwardedOrigin(headers);
-    expect(headers).toEqual({});
+  it("reads a request that came without a proxy as plain http", () => {
+    const headers = { host: "localhost:3000" };
+    normalizeForwardedOrigin(headers);
+    expect(headers).toEqual({
+      host: "localhost:3000",
+      "x-forwarded-proto": "http",
+    });
   });
 });
 

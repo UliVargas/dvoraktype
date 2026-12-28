@@ -24,21 +24,20 @@ export const load: PageServerLoad = async (event) => {
   };
 
   // With the database down nothing can be saved anyway (saving reports it), so
-  // the page degrades to an unlocked lesson starting at its first exercise
-  const isUnlocked = await withFallback(
-    () => lessonsService.isUnlocked(sessionId, lesson.id),
-    true,
-    "Checking the lesson lock",
-  );
-  // A locked lesson still renders (title, theory, how to unlock it) so the
-  // page can be indexed and shared; only practising and saving need the unlock
-  if (!isUnlocked) return { ...page, isLocked: true, firstExercise: 0 };
-
-  const firstExercise = await withFallback(
-    async () =>
-      (await lessonsService.getState(sessionId, lesson.id)).nextExerciseIndex,
-    0,
+  // the page degrades to an unlocked lesson starting at its first exercise.
+  // One fallback for both reads: a hung database is only waited for once.
+  const progress = await withFallback(
+    async () => {
+      // A locked lesson still renders (title, theory, how to unlock it) so the
+      // page can be indexed and shared; only practising and saving need the unlock
+      if (!(await lessonsService.isUnlocked(sessionId, lesson.id))) {
+        return { isLocked: true, firstExercise: 0 };
+      }
+      const state = await lessonsService.getState(sessionId, lesson.id);
+      return { isLocked: false, firstExercise: state.nextExerciseIndex };
+    },
+    { isLocked: false, firstExercise: 0 },
     "Loading the lesson state",
   );
-  return { ...page, isLocked: false, firstExercise };
+  return { ...page, ...progress };
 };

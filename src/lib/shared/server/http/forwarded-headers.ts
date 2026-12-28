@@ -3,15 +3,17 @@
 /**
  * With several proxies in a row, these headers can hold a list. The first value
  * is what the visitor used. SvelteKit takes the header whole and answers 400 to
- * every page when it holds a list.
+ * every page when it holds a list. It also assumes https when there is no
+ * proxy, and then rejects the forms of a page opened over plain http.
  */
-export function keepFirstForwardedOrigin(
+export function normalizeForwardedOrigin(
   headers: Record<string, string | string[] | undefined>,
 ): void {
   for (const name of ["x-forwarded-proto", "x-forwarded-host"]) {
     const value = headers[name];
     if (typeof value === "string") headers[name] = value.split(",")[0].trim();
   }
+  headers["x-forwarded-proto"] ||= "http";
 }
 
 /**

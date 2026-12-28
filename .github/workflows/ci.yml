@@ -109,6 +109,9 @@ jobs:
           }
           test "$(send https://dvoraktype.com)" = 400
           test "$(send https://example.com)" = 403
+          # Without a proxy, the form of a page opened over plain http works too
+          test "$(curl -sS -o /dev/null -w "%{http_code}" -H "Origin: http://localhost:3000" \
+            -d type=other -d message= http://localhost:3000/sugerencias/)" = 400
           # Several proxies in a row send lists in these headers
           curl -fsS -o /dev/null -H "X-Forwarded-Proto: https, http" \
             -H "X-Forwarded-Host: dvoraktype.com, proxy" http://localhost:3000/

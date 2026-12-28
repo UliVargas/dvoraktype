@@ -12,7 +12,7 @@ import {
   dbErrorCode,
   retryWithBackoff,
 } from "#lib/shared/server/database/retry.ts";
-import { keepFirstForwardedOrigin } from "#lib/shared/server/http/forwarded-headers.ts";
+import { normalizeForwardedOrigin } from "#lib/shared/server/http/forwarded-headers.ts";
 import { makeCloseBeforeExit } from "#lib/shared/server/shutdown.ts";
 
 /** Runs before the server listens; if it throws, the process ends. */
@@ -45,7 +45,7 @@ export const init: ServerInit = async () => {
   // Runs before SvelteKit reads the request; `handle` would be too late
   subscribe("http.server.request.start", (message) => {
     const { request } = message as { request: IncomingMessage };
-    keepFirstForwardedOrigin(request.headers);
+    normalizeForwardedOrigin(request.headers);
   });
 
   // adapter-node emits this once the in-flight requests are done. Together with
