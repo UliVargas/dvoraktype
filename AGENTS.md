@@ -1,0 +1,82 @@
+# AGENTS.md · dvoraktype
+
+## Descripción y stack
+
+Aplicación web en español para aprender mecanografía en teclado Dvorak (Español, US Internacional y Latinoamérica). No pide registro: el progreso va ligado a una cookie anónima.
+
+| Capa | Tecnología |
+| --- | --- |
+| Aplicación | Qwik City + Express; migración a SvelteKit en curso (`odd/tasks/sveltekit-migration.md`) |
+| Estilos | Tailwind CSS 4 |
+| Datos | PostgreSQL 16 + Drizzle (migraciones en `drizzle/`) |
+| Pruebas | Vitest (unitarias, componentes, integración) + Playwright (E2E) |
+| Gestor de paquetes | pnpm |
+| Despliegue | Railway con Docker; un push a `main` despliega |
+
+## Idioma
+
+- Conversación y documentación: español neutro.
+- Código, identificadores, comentarios y commits: inglés.
+- Textos de la interfaz: español neutro.
+
+## Antes de trabajar
+
+1. Usa CodeGraph para preguntas de estructura. Si falta `.codegraph/`, ejecuta `gentle-ai codegraph init --cwd <raíz-del-repo>`.
+2. Los comandos del proyecto están en `package.json` y en la sección Verificación.
+3. Para el detalle de las reglas comunes, consulta la guía en `../guia-desarrollo` si está disponible.
+
+## Reglas comunes (resumen)
+
+- Flujo ODD + Engram (proyecto de Engram: `dvoraktype`).
+- Commits: Conventional Commits, primera línea de máximo 72 caracteres. Nunca `Co-Authored-By` ni atribución de IA. Nunca `--no-verify`. Commit y push solo cuando lo pida. Sin PR: rama y merge a `main`.
+- Test-first cuando hay runner: prueba en ROJO, luego VERDE; una prueba por regla, por la interfaz pública; repositorios contra base de datos real; estado temporal fuera del repo.
+- Comentarios: solo lo necesario, sin repetir la firma.
+- Secretos: nunca leas `.env` ni archivos locales con secretos, ni ejecutes `env` o `printenv`. Solo `.env.example` se versiona.
+- Dependencias: nada con menos de 24 h de publicado; no actualices versiones mayores sin decisión explícita.
+
+## Arquitectura
+
+Destino, según `06-arquitectura.md` de la guía. Lo nuevo nace aquí; `src/server`, `src/data`, `src/db` y `src/components` se vacían durante la migración.
+
+```text
+src/lib/
+  modules/<módulo>/     lessons, practice, typing, keyboard, feedback, visitors
+    <módulo>-rules.ts   en la raíz, solo reglas puras
+    components/         presentacionales, en PascalCase
+    schemas/            validación de entrada
+    server/             <módulo>.service | ports | repository | entity | mapper | controller
+    client/             adaptadores del navegador
+  shared/               solo técnico; nunca importa un módulo
+```
+
+- Los servicios dependen de puertos. Solo los repositorios y `shared/server/database` usan Drizzle.
+- Un módulo usa otro solo por un puerto inyectado o por sus funciones puras.
+- `eslint.boundaries.js` aplica estas reglas y `src/lib/shared/architecture-rules.test.ts` las prueba. Una regla nueva lleva su caso en esa prueba.
+
+## Contratos que no cambian
+
+Los cubre `e2e/contracts.spec.ts`:
+
+- La cookie `sessionId` y sus atributos: si cambia, los visitantes pierden su progreso.
+- Las URL con barra final, los metadatos de cada página y el sitemap.
+- `GET /health`, `POST /api/layout` y el rechazo de formularios de otros sitios.
+
+Tampoco se reescribe el historial de `drizzle/`: el servidor lo aplica al arrancar.
+
+## Verificación
+
+Las pruebas de base de datos y los E2E necesitan un Postgres desechable en `TEST_DATABASE_URL` (ver README). No uses el puerto 5432 local sin comprobar de qué proyecto es.
+
+```bash
+pnpm lint
+pnpm build.types
+pnpm test
+pnpm test:e2e   # compila y prueba la build de producción
+```
+
+## Enlaces
+
+- Guía común: `../guia-desarrollo/README.md`
+- Convenciones completas: `../guia-desarrollo/docs/04-convenciones.md`
+- Flujo ODD y revisión RDD: `../guia-desarrollo/docs/02-flujo-odd.md`
+- Arquitectura de referencia: `../guia-desarrollo/docs/06-arquitectura.md`

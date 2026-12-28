@@ -20,7 +20,7 @@ Authorized so far: phases 0 and 1 (L1). Phases 2-5 are planned, not started.
 - [x] T1 (S1-S4, S7) inline: Playwright on the production build; one failing test per bug, then the fixes.
 - [x] T2 (S5, S6) inline: ESLint ignores, boundary rules and their test.
 - [x] T3 (S7) inline: E2E for current flows and contracts, and the CI step.
-- [ ] T4 (S5) inline: AGENTS.md, CLAUDE.md, README.
+- [x] T4 (S5) inline: AGENTS.md, CLAUDE.md, README.
 - [ ] T5 (S8) phase 2, domain. Not authorized yet.
 - [ ] T6 (S8) phase 3, server. Not authorized yet.
 - [ ] T7 (S8) phase 4, SvelteKit port. Not authorized yet.
