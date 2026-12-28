@@ -54,9 +54,10 @@
   let result = $state.raw<TypingStats | null>(null);
   let saveError = $state<string>();
   let saving: Promise<string | undefined> | undefined;
-  // Waiting for the save to go to the next lesson
-  let isLeaving = $state(false);
-  onDestroy(() => (isLeaving = false));
+  // The save that "next" is waiting for: a lesson only opens once the one
+  // before it is saved
+  let leavingAfter = $state.raw<typeof saving>();
+  onDestroy(() => (leavingAfter = undefined));
 
   // A local preview: the server decides what is saved as passed
   const passed = $derived(!!result && meetsLessonGoals(lesson, result));
@@ -79,7 +80,12 @@
   }
 
   async function celebrate() {
-    const { default: confetti } = await import("canvas-confetti");
+    const confetti = await import("canvas-confetti").then(
+      (module) => module.default,
+      () => undefined,
+    );
+    // Only decoration: without it the result shows all the same
+    if (!confetti) return;
     void confetti({
       particleCount: 150,
       spread: 70,
@@ -90,25 +96,26 @@
   }
 
   function retry() {
-    isLeaving = false;
+    leavingAfter = undefined;
     result = null;
     attempt++;
   }
 
   async function next() {
+    if (!saveError) {
+      const awaited = saving;
+      leavingAfter = awaited;
+      const error = await awaited;
+      // They retried or went somewhere else meanwhile
+      if (leavingAfter !== awaited) return;
+      leavingAfter = undefined;
+      // Stay, so they see the alert; pressing again goes on
+      if (error) return;
+    }
+
     if (!isLastExercise) {
       exerciseIndex++;
       return retry();
-    }
-    // The next lesson stays locked until this result is saved
-    if (!saveError) {
-      isLeaving = true;
-      const error = await saving;
-      // They retried or went somewhere else meanwhile
-      if (!isLeaving) return;
-      isLeaving = false;
-      // Stay, so they see the alert; pressing again goes on
-      if (error) return;
     }
     const following = lessons[position + 1];
     await goto(following ? `/leccion/${following.id}/` : "/");
@@ -163,7 +170,7 @@
   <ResultsDialog
     {passed}
     stats={result}
-    nextLabel={isLeaving
+    nextLabel={leavingAfter
       ? "Guardando..."
       : isLastExercise
         ? "Completar"

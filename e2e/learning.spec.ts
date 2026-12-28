@@ -217,3 +217,25 @@ test("a save that fails on the way to the next lesson is reported first", async 
   await page.getByRole("button", { name: "Completar" }).click();
   await expect(page).toHaveURL(/\/leccion\/leccion-01\/$/);
 });
+
+test("a failed save is reported before the next exercise", async ({ page }) => {
+  await openLesson(page, FIRST);
+  await passExercise(page);
+  await page.getByRole("button", { name: "Completar" }).click();
+  await expect(page.getByText(/^Ejercicio 1 de/)).toBeVisible();
+  await expect(page).toHaveURL(/\/leccion\/leccion-01\/$/);
+
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/lessons/results", async (route) => {
+    await released;
+    await route.abort();
+  });
+  await typeText(page, await targetText(page));
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  release();
+  await expect(page.getByRole("alert")).toBeVisible();
+
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expect(page.getByText(/^Ejercicio 2 de/)).toBeVisible();
+});
