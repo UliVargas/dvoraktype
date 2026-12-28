@@ -19,6 +19,7 @@ Authorized so far: phases 0-3 (live since L22) and phase 4 (L23, L29). Phase 5 i
 - S11 (phase 4). "Sí, apruebo los cambios, empieza la migración a SvelteKit". The whole interface runs on SvelteKit with the current look (L26); `src/components`, `src/hooks` and `src/context` end up empty. The E2E suite judges the port, including the `test.fixme` for a result lost to a network failure. The first keystroke of a cold load is not lost (L4).
 - S12. The contracts of S7 stay: cookie, URLs, metadata, sitemap, `/health`, `/api/layout`, rejection of forms from other sites, startup migrations, graceful shutdown and client IP.
 - S13. The 12 fixes of L28, in the lesson and in free practice where they apply, checked in the light and dark themes. "Un botón que esconda el teclado de la pantalla": the choice is remembered. "debería de aparecer la tecla mayúscula en la izquierda si es una tecla de la derecha [...] e derecha si la tecla es izquierda".
+- S14. "Revisa las vulnerabilidades que se han descubierto en las versiones actuales de los paquetes de node_modules, así como la versión de nodejs para subirlas a las parchadas." and "Y por qué no subes directamente a la LTS de nodejs?": `pnpm audit` reports nothing and the app runs on the active Node LTS.
 
 ## Tasks
 
@@ -36,11 +37,12 @@ Authorized so far: phases 0-3 (live since L22) and phase 4 (L23, L29). Phase 5 i
 - [x] T6d (S10) bc20ba0 inline: `lessons`. Risk: item 4 (concurrency). Verified independently.
 - [x] T6e (S10) 4255cdb, 76e9532 inline: verifier findings: lint gaps, and the driver patch for lost connections. Risk: item 5 (dependencies).
 - [x] T7a (S8) phase 4, visual proposal for the home page and the lesson. Inline. Approved in L29.
-- [ ] T7b (S11, S12) inline: SvelteKit 3 scaffold without Express: startup migrations, `/health`, `/api/layout`, shutdown, session, metadata. Risk: items 3 and 5.
-- [ ] T7c (S11, S13) inline: shared components, header, footer, theme and home page.
-- [ ] T7d (S11, S13) inline: typing engine, keyboard, lesson page and free practice.
-- [ ] T7e (S11) inline: feedback page and error page.
-- [ ] T7f (S6, S11) inline: lint `.svelte` files with the same boundaries; Docker, CI, README and AGENTS.md.
+- [x] T7b (S11, S12) inline: SvelteKit 3 scaffold without Express: startup migrations, `/health`, `/api/layout`, shutdown, session, metadata. Risk: items 3 and 5. Commits: 7012bf6.
+- [x] T7c (S11, S13) inline: shared components, header, footer, theme and home page. Commits: 51a1320, e991af6.
+- [x] T7d (S11, S13) inline: typing engine, keyboard, lesson page and free practice. Commits: 23f3dad, e991af6.
+- [x] T7e (S11) inline: feedback page and error page. Commits: fa4e4f7.
+- [x] T7f (S6, S11) inline: lint `.svelte` files with the same boundaries; Docker, CI, README and AGENTS.md. Commits: 0833692, 593ca8e.
+- [x] T7h (S14) inline: Node and packages on patched versions. Commit: 219f7ba. Risk: item 5.
 - [ ] T7g (S11-S13) independent verification, corrections, then ask before merging.
 - [ ] T8 (S8) phase 5, cut-over. Not authorized yet.
 
@@ -79,3 +81,8 @@ Authorized so far: phases 0-3 (live since L22) and phase 4 (L23, L29). Phase 5 i
 - L28: before and after screens in the same canvas, built from the production markup and styles. Fixes: (1) keyboard fits the phone, (2) phone header in two rows, (3) start button on the home page, (4) whole keyboard visible in a lesson at 1280x800, with the theory folded and one box fewer, (5) next key filled with its finger colour, (6) darker pending text, (7) smaller labels on Shift, Enter and Backspace, (8) short summary on the first lesson card, (9) readable locked cards, (10) no decorative circle, (11) hide or show the keyboard, (12) mark the Shift of the opposite hand. Waiting for approval before T7.
 - L29 (2026-12-28): "Sí, apruebo los cambios, empieza la migración a SvelteKit". Approves the 12 fixes of L28 and starts T7.
 - L30: decisions: SvelteKit 3 and Vite 8, as in the user's other projects (SvelteKit 3 needs Vite 8). Express goes away: adapter-node serves the app, migrations run in the `init` hook and `/health` is a route. Work-unit commits on the branch don't run the whole app until T7e, because Qwik and SvelteKit can't share `src/routes`.
+- L31: the port is written. Results are saved through `POST /api/lessons/results` and `POST /api/practice/results`. Accepted differences: URLs without the trailing slash redirect with 308 instead of 301 (SvelteKit does it before our code), missing pages no longer create a visitor, and when every lesson is completed the start button says "Ir a Práctica Libre". Lesson cards are links, so they work before the code loads.
+- L32: fault found in the port and also live: a mistyped space showed a red box 0 px tall. Fixed, test RED (0 px) and then GREEN.
+- L33: user: "Revisa las vulnerabilidades que se han descubierto en las versiones actuales de los paquetes de node_modules, así como la versión de nodejs para subirlas a las parchadas." The audit gave 9 advisories; only zod's reached production (memory exhaustion with unbounded arrays, which this app doesn't validate) and its fix exists only in zod 4. The others were development tools.
+- L34: user: "Y por qué no subes directamente a la LTS de nodejs?" Node 26 is the active LTS since 2026-10-28 and 24 is in maintenance: 26.15.1. Its image has no corepack, so the Dockerfile installs pnpm itself.
+- L35: checks on 219f7ba: audit clean, types, lint, 347 unit tests three times, 51 E2E tests, and the image boots, answers and stops with exit 0. One earlier run failed (3 unit, 10 E2E) because the laptop went to sleep during it.
