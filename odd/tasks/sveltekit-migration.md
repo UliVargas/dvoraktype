@@ -32,7 +32,8 @@ Authorized so far: phases 0 and 1 (L1, live since L11) and phase 2 (L12). Phases
 - [x] T6c (S10) b7ae219 inline: `keyboard` preference and `practice`.
 - [x] T6d (S10) bc20ba0 inline: `lessons`. Risk: item 4 (concurrency). Verified independently.
 - [x] T6e (S10) 4255cdb, 76e9532 inline: verifier findings: lint gaps, and the driver patch for lost connections. Risk: item 5 (dependencies).
-- [ ] T7 (S8) phase 4, SvelteKit port; lint `.svelte` files with the same boundaries. Not authorized yet.
+- [ ] T7a (S8) phase 4, visual proposal for the home page and the lesson. Inline. Waiting for the user's approval.
+- [ ] T7 (S8) phase 4, SvelteKit port; lint `.svelte` files with the same boundaries. Starts once T7a is approved.
 - [ ] T8 (S8) phase 5, cut-over. Not authorized yet.
 
 ## Log
@@ -61,3 +62,5 @@ Authorized so far: phases 0 and 1 (L1, live since L11) and phase 2 (L12). Phases
 - L19: working around it in the transaction adapter left 9 of 30 saves hanging after a network reset. The cause was two more driver bugs, reproducible on main without transactions: a query sent between a socket's `error` and `close` was never answered, and a cancelled write kept its timer, so the reconnection never sent its first message. The patch fixes the three. Tests RED before it and GREEN after. The verifier's probes on the final build: 0 crashes of 8 and of 25, and 30 of 30 resets answered 503 within 80 ms.
 - L20: accepted: during a deploy, if one visitor saves a lesson's last two exercises at the same moment on the old and the new server, completing it can need one more save (0 of 300 unforced). `[ip-diagnostic]` is only logged when the feedback is saved.
 - L21: native review. The whole branch exceeds its size limit, so it covered b7ae219..fcf1c45 (lessons, lint and driver patch): risk, resilience and reliability approved it with no blockers, and it was acknowledged. Its one suggestion was applied: the reset test now proves that the pool reconnects. The first three commits were only checked by the independent verifier.
+- L22: phase 3 merged and pushed on the user's "Dale" (2edae9b..c188789); CI green, production build p20jq, pages and cookie checked.
+- L23: user: "Sí, empieza la fase 4 por la propuesta visual". Branch `feat/sveltekit-ui`. Proposal: https://claude.ai/artifact/PE1FoZFHYtspQdnjsmYzYx (private). It keeps the neobrutalist identity, reserves the hard shadow for what can be pressed, turns the home keyboard into a progress map, and fills the next key with its finger's color.
