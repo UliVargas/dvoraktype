@@ -2,7 +2,7 @@
 
 Objective: adopt the `guia-desarrollo` architecture and replace Qwik with SvelteKit without losing anyone's progress.
 Branch: one per phase (phase 2: refactor/domain-modules). Delivery: work-unit commits, merged to main on request (no PRs; a push to main deploys). Runners: vitest, Playwright.
-Authorized so far: phases 0 and 1 (L1, live since L11) and phase 2 (L12). Phases 3-5 are planned, not started.
+Authorized so far: phases 0-3 (live since L22) and phase 4 (L23, L29). Phase 5 is planned, not started.
 
 ## Specs
 
@@ -16,6 +16,9 @@ Authorized so far: phases 0 and 1 (L1, live since L11) and phase 2 (L12). Phases
 - S9 (phase 2). "mover las reglas puras, las lecciones, las distribuciones de teclado y el motor de escritura a `src/lib/modules`. No cambia nada visible para tus usuarios, y las pruebas actuales deben seguir pasando igual. En esa fase también cerraría los pendientes de la revisión que le corresponden." Assumption: UI components and the Qwik hook stay where they are until phase 4, and anything that touches the database or cookies until phase 3.
 - S10 (phase 3). "separar `progress.service.ts` en servicios, puertos y repositorios por módulo, con transacciones y un catálogo de errores. Empezaría por `feedback`, que es el más simple, y dejaría `lessons` para el final, porque guarda el progreso." "No prevé cambiar las tablas ni la cookie, y pediría una verificación independiente antes de proponerte integrarla." Responses (status and message) stay the same. Saving a result is atomic, and exercises saved at the same time still complete the lesson.
 - S8 (phases 4-5, needs a go-ahead). Target: `src/lib/modules/{lessons,practice,typing,keyboard,feedback,visitors}` and `src/lib/shared`. Order: domain, server (feedback first, lessons last), SvelteKit port, cut-over with a rollback image.
+- S11 (phase 4). "Sí, apruebo los cambios, empieza la migración a SvelteKit". The whole interface runs on SvelteKit with the current look (L26); `src/components`, `src/hooks` and `src/context` end up empty. The E2E suite judges the port, including the `test.fixme` for a result lost to a network failure. The first keystroke of a cold load is not lost (L4).
+- S12. The contracts of S7 stay: cookie, URLs, metadata, sitemap, `/health`, `/api/layout`, rejection of forms from other sites, startup migrations, graceful shutdown and client IP.
+- S13. The 12 fixes of L28, in the lesson and in free practice where they apply, checked in the light and dark themes. "Un botón que esconda el teclado de la pantalla": the choice is remembered. "debería de aparecer la tecla mayúscula en la izquierda si es una tecla de la derecha [...] e derecha si la tecla es izquierda".
 
 ## Tasks
 
@@ -32,8 +35,13 @@ Authorized so far: phases 0 and 1 (L1, live since L11) and phase 2 (L12). Phases
 - [x] T6c (S10) b7ae219 inline: `keyboard` preference and `practice`.
 - [x] T6d (S10) bc20ba0 inline: `lessons`. Risk: item 4 (concurrency). Verified independently.
 - [x] T6e (S10) 4255cdb, 76e9532 inline: verifier findings: lint gaps, and the driver patch for lost connections. Risk: item 5 (dependencies).
-- [ ] T7a (S8) phase 4, visual proposal for the home page and the lesson. Inline. Waiting for the user's approval.
-- [ ] T7 (S8) phase 4, SvelteKit port; lint `.svelte` files with the same boundaries. Starts once T7a is approved.
+- [x] T7a (S8) phase 4, visual proposal for the home page and the lesson. Inline. Approved in L29.
+- [ ] T7b (S11, S12) inline: SvelteKit 3 scaffold without Express: startup migrations, `/health`, `/api/layout`, shutdown, session, metadata. Risk: items 3 and 5.
+- [ ] T7c (S11, S13) inline: shared components, header, footer, theme and home page.
+- [ ] T7d (S11, S13) inline: typing engine, keyboard, lesson page and free practice.
+- [ ] T7e (S11) inline: feedback page and error page.
+- [ ] T7f (S6, S11) inline: lint `.svelte` files with the same boundaries; Docker, CI, README and AGENTS.md.
+- [ ] T7g (S11-S13) independent verification, corrections, then ask before merging.
 - [ ] T8 (S8) phase 5, cut-over. Not authorized yet.
 
 ## Log
@@ -69,3 +77,5 @@ Authorized so far: phases 0 and 1 (L1, live since L11) and phase 2 (L12). Phases
 - L26: user: "La verdad prefiero el estilo actual. Me parece más limpio y más cercano a mi estilo. Lo que me propones me parece demasiado raro, no está mal pero no siento que sea parte de mi identidad. Aunque reconozco que hay cosas por mejorar en mi diseño actual". Decision: no redesign. The port keeps the current look (colours, fonts, borders, shadows, layout) and only fixes concrete faults, from a list the user approves first.
 - L27: user: "También te dejo segerencias que me han dejado usuarios. "Sería bueno manejar también la variable de dvorak para latinoamérica. Si bien es cierto que en términos generales es el mismo teclado, los signos de puntuación si cambian ligeramente (¨,´,¿,¡). Gran proyecto, llevaba buscándolo un buen rato.", "Un botón que esconda el teclado de la pantalla", "En el teclado de la pantalla debería de aparecer la tecla mayúscula en la izquierda si es una tecla de la derecha (FGCHL/DRTNS/XBMWVZ) e derecha si la tecla es izquierda (. , ÑPY/AOEUI/< — QJKX)"". Checked in the code: the Latin American layout already exists (`latam-dvorak-xkb`); hiding the keyboard and marking Shift do not. X appears on both sides in the request; the layout assigns it to the left index finger, so it takes the right Shift.
 - L28: before and after screens in the same canvas, built from the production markup and styles. Fixes: (1) keyboard fits the phone, (2) phone header in two rows, (3) start button on the home page, (4) whole keyboard visible in a lesson at 1280x800, with the theory folded and one box fewer, (5) next key filled with its finger colour, (6) darker pending text, (7) smaller labels on Shift, Enter and Backspace, (8) short summary on the first lesson card, (9) readable locked cards, (10) no decorative circle, (11) hide or show the keyboard, (12) mark the Shift of the opposite hand. Waiting for approval before T7.
+- L29 (2026-12-28): "Sí, apruebo los cambios, empieza la migración a SvelteKit". Approves the 12 fixes of L28 and starts T7.
+- L30: decisions: SvelteKit 3 and Vite 8, as in the user's other projects (SvelteKit 3 needs Vite 8). Express goes away: adapter-node serves the app, migrations run in the `init` hook and `/health` is a route. Work-unit commits on the branch don't run the whole app until T7e, because Qwik and SvelteKit can't share `src/routes`.
