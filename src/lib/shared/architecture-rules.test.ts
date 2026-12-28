@@ -27,6 +27,8 @@ async function isAllowed(filePath: string, code: string): Promise<boolean> {
 const MODULE = "src/lib/modules/demo";
 const RULES = `${MODULE}/demo-rules.ts`;
 const SCHEMA = `${MODULE}/schemas/demo.schema.ts`;
+const PORTS = `${MODULE}/server/demo.ports.ts`;
+const ENTITY = `${MODULE}/server/demo.entity.ts`;
 const SERVICE = `${MODULE}/server/demo.service.ts`;
 const CONTROLLER = `${MODULE}/server/demo.controller.ts`;
 const REPOSITORY = `${MODULE}/server/demo.repository.ts`;
@@ -36,6 +38,7 @@ const SHARED = "src/lib/shared/server/demo.ts";
 const ROUTE = "src/routes/demo/index.tsx";
 
 const ORM = `import { eq } from "drizzle-orm";`;
+const ORM_TYPE = `import type { PgTransaction } from "drizzle-orm/pg-core";`;
 const DRIVER = `import postgres from "postgres";`;
 const DATABASE = `import { db } from "../../../shared/server/database";`;
 const QWIK = `import { $ } from "@builder.io/qwik";`;
@@ -114,6 +117,38 @@ describe("architecture boundaries", () => {
       ROUTE,
       `import { makeDemoRepository } from "../../lib/modules/demo/server/demo.repository";`,
     ],
+    ["service", "ORM types", SERVICE, ORM_TYPE],
+    ["port", "ORM types", PORTS, ORM_TYPE],
+    ["entity", "ORM types", ENTITY, ORM_TYPE],
+    ["service", "Express", SERVICE, `import express from "express";`],
+    [
+      "service",
+      "another module's server folder",
+      SERVICE,
+      `import { x } from "../../other/server";`,
+    ],
+    [
+      "service",
+      "another module through the alias",
+      SERVICE,
+      `import { x } from "$lib/modules/other/server";`,
+    ],
+    ["controller", "the ORM", CONTROLLER, ORM],
+    ["pure rule", "its server folder", RULES, `import { x } from "./server";`],
+    ["nested pure rule", "the ORM", `${MODULE}/rules/unlock.ts`, ORM],
+    [
+      "component",
+      "its server folder",
+      COMPONENT,
+      `import { x } from "../server";`,
+    ],
+    [
+      "component",
+      "its client folder",
+      COMPONENT,
+      `import { x } from "../client";`,
+    ],
+    ["shared", "the ORM outside the database folder", SHARED, ORM],
   ])("a %s can't import %s", async (_from, _what, filePath, code) => {
     expect(await isAllowed(filePath, code)).toBe(false);
   });
@@ -166,6 +201,20 @@ describe("architecture boundaries", () => {
       "anything",
       `${MODULE}/server/demo.service.test.ts`,
       `${ORM}\n${OWN_REPOSITORY}`,
+    ],
+    ["controller", "the framework it adapts", CONTROLLER, SVELTEKIT],
+    ["filter", "the ORM", `${MODULE}/server/demo.filters.ts`, ORM],
+    [
+      "service",
+      "its own errors",
+      SERVICE,
+      `import { demoError } from "./demo.errors";`,
+    ],
+    [
+      "shared database",
+      "the ORM and the driver",
+      "src/lib/shared/server/database/index.ts",
+      `${ORM}\n${DRIVER}`,
     ],
   ])("a %s can import %s", async (_from, _what, filePath, code) => {
     expect(await isAllowed(filePath, code)).toBe(true);

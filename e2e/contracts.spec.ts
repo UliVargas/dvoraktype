@@ -18,6 +18,7 @@ test("a visit gets one anonymous, protected session that later visits keep", asy
     name: "sessionId",
     path: "/",
     httpOnly: true,
+    secure: true,
     sameSite: "Lax",
   });
   expect(first.value).toMatch(UUID);

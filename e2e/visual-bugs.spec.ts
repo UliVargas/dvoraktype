@@ -122,3 +122,22 @@ test("the results cover the whole screen and keep their icons", async ({
   expect(widths.length).toBeGreaterThanOrEqual(5);
   expect(Math.min(...widths)).toBeGreaterThanOrEqual(16);
 });
+
+test("the results can be reached on a phone held sideways", async ({
+  page,
+}) => {
+  await openLesson(page, INTRO);
+  await failExercise(page);
+  await page.setViewportSize({ width: PHONE.height, height: PHONE.width });
+
+  const { height } = page.viewportSize()!;
+  for (const element of [
+    page.getByRole("button", { name: "Reintentar" }),
+    page.getByRole("heading", { name: "Casi lo logras" }),
+  ]) {
+    await element.scrollIntoViewIfNeeded();
+    const box = (await element.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+  }
+});

@@ -23,7 +23,7 @@ Authorized so far: phases 0 and 1 (L1). Phases 2-5 are planned, not started.
 - [x] T4 (S5) inline: AGENTS.md, CLAUDE.md, README.
 - [ ] T5 (S8) phase 2, domain. Not authorized yet.
 - [ ] T6 (S8) phase 3, server. Not authorized yet.
-- [ ] T7 (S8) phase 4, SvelteKit port. Not authorized yet.
+- [ ] T7 (S8) phase 4, SvelteKit port; lint `.svelte` files with the same boundaries. Not authorized yet.
 - [ ] T8 (S8) phase 5, cut-over. Not authorized yet.
 
 ## Log
@@ -35,3 +35,5 @@ Authorized so far: phases 0 and 1 (L1). Phases 2-5 are planned, not started.
 - L5: T2 RED: 31 of 31 cases failed because ESLint ignored every `server/` and `lib/` folder; GREEN 31 of 31. A real `drizzle-orm` import in a service made `pnpm lint` exit 1 (file removed). Linting `src/server` for the first time showed one unused parameter, fixed. Known gap: the rule does not see dynamic `import()`.
 - L6: T3 found three bugs in the current app. Fixed: (a) the build replaced `public/sitemap.xml` with an empty one; after the fix, the responses of 9 probed URLs match the previous build except the sitemap (109 to 2046 bytes); (b) a feedback message that is too short showed only "E", the first letter of the error. Not fixed: (c) when the network fails, "No pudimos guardar tu resultado" never appears, because Qwik does not settle an action whose request fails. It is a `test.fixme` that the SvelteKit port must turn on.
 - L7: T3 GREEN: 29 E2E tests pass and 1 is the known bug, stable over 3 repeats (87 passed, 3 skipped). Vitest 246 passed, 1 skipped, with a real Postgres.
+- L8: independent verification of 5eeff1f: S1-S5 and S7 met, S6 partly met, nothing that blocks CI or a deploy. Corrected in one batch, RED first (13 lint cases, 1 E2E): ORM types in services, ports and entities, folder imports, nested rule files and the ORM in `shared/` are now rejected; controllers may use the framework and filters the ORM; the results dialog, 68 px taller since T1, scrolls on a phone held sideways; the cookie test checks `Secure`. Vitest 262 passed, 1 skipped; E2E 30 passed, 1 known bug.
+- L9: accepted for now: the port must keep `data-char-state`, which the practice test reads; `pnpm build` also lints `e2e/`, so a lint error in a test stops a deploy; CI does not upload Playwright traces.

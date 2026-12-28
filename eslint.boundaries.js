@@ -13,6 +13,7 @@ const FRAMEWORK = {
     "svelte/**",
     "$app/**",
     "$env/**",
+    "express",
   ],
   message:
     "Business code and adapters don't depend on the framework: take what you need as a parameter or port.",
@@ -27,7 +28,7 @@ const STORAGE = {
     "**/shared/server/database",
     "**/shared/server/database/**",
   ],
-  allowTypeImports: true,
+  // Types too: a port or an entity must not expose the ORM
   message: "Only repositories use the ORM, the driver or the connection.",
 };
 const REPOSITORY = {
@@ -46,19 +47,19 @@ const SERVICE = {
 };
 // "../../other/server/x" from a module's own server folder, or through an alias
 const OTHER_MODULE_SERVER = {
-  regex: "(^(\\.\\./){2,}(?!shared/)|modules/)[^/.]+/server/",
+  regex: "(^(\\.\\./){2,}(?!shared/)|modules/)[^/.]+/server(/|$)",
   allowTypeImports: true,
   message:
-    "Use another module through its injected port or its pure functions.",
+    "Use another module through its injected port or its pure functions, and your own through relative paths.",
 };
 const SERVER = {
-  group: ["**/server/**"],
+  group: ["**/server", "**/server/**"],
   allowTypeImports: true,
   message:
     "Server code can't reach the browser or a module's pure rules: import its types only.",
 };
 const CLIENT = {
-  group: ["**/client/**"],
+  group: ["**/client", "**/client/**"],
   allowTypeImports: true,
   message:
     "Components are presentational: the container passes data and callbacks.",
@@ -70,7 +71,13 @@ const MODULES = {
 
 const TESTS = ["**/*.test.{ts,tsx}"];
 const MODULE = "src/lib/modules/*";
-const REPOSITORY_FILES = `${MODULE}/server/**/*.repository.ts`;
+const SERVER_FILES = `${MODULE}/server/**/*.ts`;
+const CONTROLLER_FILES = `${MODULE}/server/**/*.controller.ts`;
+// Filters turn a query into an ORM filter for their repository
+const REPOSITORY_FILES = `${MODULE}/server/**/*.{repository,filters}.ts`;
+const CLIENT_FILES = `${MODULE}/client/**/*.ts`;
+const COMPONENT_FILES = `${MODULE}/components/**/*.{ts,tsx}`;
+const DATABASE_FILES = "src/lib/shared/server/database/**/*.ts";
 
 const forbid = (files, patterns, ignores = []) => ({
   files,
@@ -81,18 +88,27 @@ const forbid = (files, patterns, ignores = []) => ({
 });
 
 export default [
+  // Pure rules and schemas: whatever isn't in the other folders
   forbid(
-    [`${MODULE}/*.ts`, `${MODULE}/schemas/**/*.ts`],
+    [`${MODULE}/**/*.{ts,tsx}`],
     [FRAMEWORK, STORAGE, SERVER, CLIENT],
+    [SERVER_FILES, CLIENT_FILES, COMPONENT_FILES],
   ),
   forbid(
-    [`${MODULE}/server/**/*.ts`],
+    [SERVER_FILES],
     [FRAMEWORK, STORAGE, REPOSITORY, OTHER_MODULE_SERVER],
-    [REPOSITORY_FILES],
+    [REPOSITORY_FILES, CONTROLLER_FILES],
   ),
+  // The controller is the framework's adapter
+  forbid([CONTROLLER_FILES], [STORAGE, REPOSITORY, OTHER_MODULE_SERVER]),
   forbid([REPOSITORY_FILES], [FRAMEWORK, SERVICE, OTHER_MODULE_SERVER]),
-  forbid([`${MODULE}/client/**/*.ts`], [STORAGE, SERVER]),
-  forbid([`${MODULE}/components/**/*.{ts,tsx}`], [STORAGE, SERVER, CLIENT]),
-  forbid(["src/lib/shared/**/*.{ts,tsx}"], [MODULES]),
+  forbid([CLIENT_FILES], [STORAGE, SERVER]),
+  forbid([COMPONENT_FILES], [STORAGE, SERVER, CLIENT]),
+  forbid(
+    ["src/lib/shared/**/*.{ts,tsx}"],
+    [MODULES, STORAGE],
+    [DATABASE_FILES],
+  ),
+  forbid([DATABASE_FILES], [MODULES]),
   forbid(["src/routes/**/*.{ts,tsx}"], [STORAGE, REPOSITORY]),
 ];

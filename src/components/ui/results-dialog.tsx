@@ -39,13 +39,13 @@ export const ResultsDialog = component$<ResultsDialogProps>(
     });
 
     return (
-      <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-surface-dark/40 backdrop-blur-sm animate-fade-in">
+      <div class="fixed inset-0 z-50 flex overflow-y-auto p-4 bg-surface-dark/40 backdrop-blur-sm animate-fade-in">
         <div
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          class="max-w-md w-full"
+          class="max-w-md w-full m-auto"
           onKeyDown$={(event) => {
             if ((event as KeyboardEvent).key === "Escape") onRetry$();
           }}

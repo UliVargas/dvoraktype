@@ -51,7 +51,8 @@ src/lib/
 
 - Los servicios dependen de puertos. Solo los repositorios y `shared/server/database` usan Drizzle.
 - Un módulo usa otro solo por un puerto inyectado o por sus funciones puras.
-- `eslint.boundaries.js` aplica estas reglas y `src/lib/shared/architecture-rules.test.ts` las prueba. Una regla nueva lleva su caso en esa prueba.
+- `eslint.boundaries.js` aplica estas reglas y `src/lib/shared/architecture-rules.test.ts` las prueba. Una regla nueva lleva su caso en esa prueba. Dentro de un módulo, usa rutas relativas.
+- Lo que el lint aún no ve: los `import()` dinámicos y los archivos `.svelte`, que se añaden al portar la interfaz.
 
 ## Contratos que no cambian
 
