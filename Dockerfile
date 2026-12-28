@@ -22,6 +22,7 @@ USER node
 
 # Copy package files with proper ownership
 COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY --chown=node:node patches ./patches
 
 # Download dependencies
 RUN pnpm install --frozen-lockfile
@@ -33,6 +34,7 @@ FROM base AS prod-deps
 USER node
 
 COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY --chown=node:node patches ./patches
 
 RUN pnpm install --frozen-lockfile --prod
 

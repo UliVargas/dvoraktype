@@ -4,3 +4,5 @@ allowBuilds:
   sharp: true
 overrides:
   sharp: ^0.35.5
+patchedDependencies:
+  postgres@3.4.9: patches/postgres@3.4.9.patch
