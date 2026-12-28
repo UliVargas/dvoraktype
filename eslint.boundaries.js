@@ -19,17 +19,21 @@ const FRAMEWORK = {
     "Business code and adapters don't depend on the framework: take what you need as a parameter or port.",
 };
 const STORAGE = {
-  group: [
-    "drizzle-orm",
-    "drizzle-orm/**",
-    "postgres",
-    "**/db",
-    "**/db/**",
-    "**/database",
-    "**/database/**",
-  ],
+  group: ["drizzle-orm", "drizzle-orm/**", "postgres", "**/db", "**/db/**"],
   // Types too: a port or an entity must not expose the ORM
   message: "Only repositories use the ORM, the driver or the connection.",
+};
+// Everything in shared/server/database except the transaction port, which
+// exposes nothing of the ORM and lets a service decide what is atomic
+const CONNECTION = {
+  regex: "(^|/)database(/(?!transaction\\.ports$)|$)",
+  message:
+    "Only repositories use the connection. Services take a TransactionRunner (transaction.ports).",
+};
+const COMPOSITION = {
+  group: ["**/composition"],
+  message:
+    "Nobody builds or looks up its own dependencies: take them as parameters.",
 };
 const REPOSITORY = {
   group: ["**/*.repository", "**/*.repository.*"],
@@ -91,24 +95,37 @@ export default [
   // Pure rules and schemas: whatever isn't in the other folders
   forbid(
     [`${MODULE}/**/*.{ts,tsx}`],
-    [FRAMEWORK, STORAGE, SERVER, CLIENT],
+    [FRAMEWORK, STORAGE, CONNECTION, SERVER, CLIENT],
     [SERVER_FILES, CLIENT_FILES, COMPONENT_FILES],
   ),
   forbid(
     [SERVER_FILES],
-    [FRAMEWORK, STORAGE, REPOSITORY, OTHER_MODULE_SERVER],
+    [
+      FRAMEWORK,
+      STORAGE,
+      CONNECTION,
+      COMPOSITION,
+      REPOSITORY,
+      OTHER_MODULE_SERVER,
+    ],
     [REPOSITORY_FILES, CONTROLLER_FILES],
   ),
   // The controller is the framework's adapter
-  forbid([CONTROLLER_FILES], [STORAGE, REPOSITORY, OTHER_MODULE_SERVER]),
-  forbid([REPOSITORY_FILES], [FRAMEWORK, SERVICE, OTHER_MODULE_SERVER]),
-  forbid([CLIENT_FILES], [STORAGE, SERVER]),
-  forbid([COMPONENT_FILES], [STORAGE, SERVER, CLIENT]),
+  forbid(
+    [CONTROLLER_FILES],
+    [STORAGE, CONNECTION, COMPOSITION, REPOSITORY, OTHER_MODULE_SERVER],
+  ),
+  forbid(
+    [REPOSITORY_FILES],
+    [FRAMEWORK, COMPOSITION, SERVICE, OTHER_MODULE_SERVER],
+  ),
+  forbid([CLIENT_FILES], [STORAGE, CONNECTION, SERVER]),
+  forbid([COMPONENT_FILES], [STORAGE, CONNECTION, SERVER, CLIENT]),
   forbid(
     ["src/lib/shared/**/*.{ts,tsx}"],
-    [MODULES, STORAGE],
+    [MODULES, COMPOSITION, STORAGE, CONNECTION],
     [DATABASE_FILES],
   ),
-  forbid([DATABASE_FILES], [MODULES]),
-  forbid(["src/routes/**/*.{ts,tsx}"], [STORAGE, REPOSITORY]),
+  forbid([DATABASE_FILES], [MODULES, COMPOSITION]),
+  forbid(["src/routes/**/*.{ts,tsx}"], [STORAGE, CONNECTION, REPOSITORY]),
 ];

@@ -19,12 +19,12 @@ import express from "express";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import compression from "compression";
-import { closeDb, connectionString, pingDb } from "./db";
-import { runMigrations } from "./db/migrate";
-import { createHealthHandler } from "./server/health";
+import { closeDb, connectionString, pingDb } from "./lib/shared/server/database";
+import { runMigrations } from "./lib/shared/server/database/migrate";
+import { createHealthHandler } from "./lib/shared/server/http/health";
 import { clientIp, parseTrustedProxyHops, resolveOrigin } from "./lib/shared/server/http/forwarded-headers";
-import { dbErrorCode, retryWithBackoff } from "./server/retry";
-import { createShutdown } from "./server/shutdown";
+import { dbErrorCode, retryWithBackoff } from "./lib/shared/server/database/retry";
+import { createShutdown } from "./lib/shared/server/shutdown";
 
 const headerValue = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
@@ -48,7 +48,7 @@ if (!process.env.DATABASE_URL && process.env.NODE_ENV === "production") {
 // failures are retried 7 times with 45 s of backoff in total: the database
 // still booting (each connection attempt is bounded at 10 s), a table lock
 // held by live traffic (5 s per attempt), or another instance holding the
-// migration lock (60 s per attempt). See src/db/migrate.ts.
+// migration lock (60 s per attempt). See src/lib/shared/server/database/migrate.ts.
 await retryWithBackoff(() => runMigrations(connectionString, migrationsDir), {
   attempts: 7,
   baseMs: 1000,

@@ -11,8 +11,18 @@ describe("withFallback", () => {
   it("logs the failure and returns the fallback", async () => {
     const log = vi.fn();
     const error = new Error("connection refused");
-    expect(await withFallback(() => Promise.reject(error), 7, "loading settings", log)).toBe(7);
-    expect(log).toHaveBeenCalledWith("loading settings failed, using a fallback", error);
+    expect(
+      await withFallback(
+        () => Promise.reject(error),
+        7,
+        "loading settings",
+        log,
+      ),
+    ).toBe(7);
+    expect(log).toHaveBeenCalledWith(
+      "loading settings failed, using a fallback",
+      error,
+    );
   });
 
   it("also catches a synchronous throw", async () => {

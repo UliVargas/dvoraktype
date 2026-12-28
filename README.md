@@ -64,13 +64,13 @@ La aplicación estará corriendo en `http://localhost:5173`.
 
 ### Migraciones de base de datos
 
-El esquema vive en `src/db/schema.ts` y las migraciones versionadas en `drizzle/`.
+El esquema vive en `src/lib/shared/server/database/schema.ts` y las migraciones versionadas en `drizzle/`.
 
 - Después de cambiar el esquema, genera una migración nueva y súbela al repositorio junto con el cambio:
   ```bash
   pnpm db:generate
   ```
-- En producción el servidor aplica las migraciones pendientes al arrancar, antes de aceptar tráfico (`src/db/migrate.ts`). Si la base de datos ya tenía las tablas iniciales pero no tenía historial de migraciones (por ejemplo, porque se creó con `drizzle-kit push`), la migración inicial se registra como aplicada y solo se ejecutan las posteriores.
+- En producción el servidor aplica las migraciones pendientes al arrancar, antes de aceptar tráfico (`src/lib/shared/server/database/migrate.ts`). Si la base de datos ya tenía las tablas iniciales pero no tenía historial de migraciones (por ejemplo, porque se creó con `drizzle-kit push`), la migración inicial se registra como aplicada y solo se ejecutan las posteriores.
 - No uses `drizzle-kit push` fuera de bases de datos desechables: modifica el esquema sin dejar historial, y así se ocultan migraciones que faltan.
 - En producción `DATABASE_URL` es obligatoria: sin ella el servidor no arranca.
 

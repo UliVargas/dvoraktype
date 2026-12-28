@@ -8,7 +8,7 @@ import { StatsBar } from "../../components/ui/stats-bar";
 import { getLayoutDefinition } from "../../lib/modules/keyboard/layout-registry";
 import { getRandomQuote, type Quote } from "../../lib/modules/practice/quotes";
 import { progressService } from "../../server/progress.service";
-import { getSessionId } from "../../server/session";
+import { getSessionId } from "../../lib/modules/visitors/server/visitors.session";
 import { saveErrorOf } from "../../components/ui/save-result";
 import { freePracticeResultSchema } from "../../lib/modules/practice/schemas/free-practice-result.schema";
 import { useLayoutVariant } from "../../context/layout-context";

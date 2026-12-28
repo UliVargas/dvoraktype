@@ -42,7 +42,7 @@ const ignores = [
   "**/pnpm-lock.yaml",
   "**/package-lock.json",
   "**/yarn.lock",
-  // Build output. Anchored to the root: src/server and src/lib hold source code
+  // Build output. Anchored to the root: src/lib holds server source code
   "server",
   "lib",
   "eslint.config.js",

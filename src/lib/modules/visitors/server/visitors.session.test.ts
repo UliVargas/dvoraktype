@@ -6,7 +6,7 @@ import {
   getSessionId,
   isValidSessionId,
   sessionCookieOptions,
-} from "./session";
+} from "./visitors.session";
 
 // Minimal stand-in for Qwik City's Cookie API
 function fakeCookie(initial?: string) {
@@ -75,7 +75,11 @@ describe("ensureSessionId", () => {
     const cookie = fakeCookie(validId);
     expect(ensureSessionId(cookie, true)).toBe(validId);
     expect(cookie.sets).toEqual([
-      { name: SESSION_COOKIE, value: validId, options: sessionCookieOptions(true) },
+      {
+        name: SESSION_COOKIE,
+        value: validId,
+        options: sessionCookieOptions(true),
+      },
     ]);
   });
 
@@ -106,7 +110,10 @@ describe("ensureRequestSessionId", () => {
   });
 
   it("keeps an existing valid session", () => {
-    const event = { cookie: fakeCookie(validId), sharedMap: new Map<string, unknown>() };
+    const event = {
+      cookie: fakeCookie(validId),
+      sharedMap: new Map<string, unknown>(),
+    };
     expect(ensureRequestSessionId(event)).toBe(validId);
   });
 });

@@ -18,10 +18,10 @@ describe.skipIf(!testDatabaseUrl)("progressService (Postgres)", () => {
 
   beforeAll(async () => {
     process.env.DATABASE_URL = testDatabaseUrl;
-    const { runMigrations } = await import("../db/migrate");
+    const { runMigrations } = await import("../lib/shared/server/database/migrate");
     await runMigrations(testDatabaseUrl!, join(__dirname, "..", "..", "drizzle"));
     service = (await import("./progress.service")).progressService;
-    close = (await import("../db")).closeDb;
+    close = (await import("../lib/shared/server/database")).closeDb;
   });
 
   afterAll(async () => {

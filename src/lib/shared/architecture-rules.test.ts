@@ -41,6 +41,7 @@ const ORM = `import { eq } from "drizzle-orm";`;
 const ORM_TYPE = `import type { PgTransaction } from "drizzle-orm/pg-core";`;
 const DRIVER = `import postgres from "postgres";`;
 const DATABASE = `import { db } from "../../../shared/server/database";`;
+const COMPOSITION = `import { services } from "../../../server/composition";`;
 const QWIK = `import { $ } from "@builder.io/qwik";`;
 const SVELTEKIT = `import { error } from "@sveltejs/kit";`;
 const OWN_REPOSITORY = `import { makeDemoRepository } from "./demo.repository";`;
@@ -133,6 +134,26 @@ describe("architecture boundaries", () => {
       SERVICE,
       `import { x } from "$lib/modules/other/server";`,
     ],
+    [
+      "service",
+      "the transaction adapter",
+      SERVICE,
+      `import { executorOf } from "../../../shared/server/database/transaction";`,
+    ],
+    ["service", "the composition", SERVICE, COMPOSITION],
+    ["repository", "the composition", REPOSITORY, COMPOSITION],
+    [
+      "shared",
+      "the composition",
+      SHARED,
+      `import { services } from "../../server/composition";`,
+    ],
+    [
+      "route",
+      "the connection",
+      ROUTE,
+      `import { db } from "../../lib/shared/server/database";`,
+    ],
     ["controller", "the ORM", CONTROLLER, ORM],
     ["pure rule", "its server folder", RULES, `import { x } from "./server";`],
     ["nested pure rule", "the ORM", `${MODULE}/rules/unlock.ts`, ORM],
@@ -171,6 +192,24 @@ describe("architecture boundaries", () => {
       "its ports",
       SERVICE,
       `import type { DemoRepository } from "./demo.ports";`,
+    ],
+    [
+      "service",
+      "the transaction port",
+      SERVICE,
+      `import type { TransactionRunner } from "../../../shared/server/database/transaction.ports";`,
+    ],
+    [
+      "service",
+      "the error catalogue",
+      SERVICE,
+      `import { appError } from "../../../server/errors";`,
+    ],
+    [
+      "route",
+      "the composition",
+      ROUTE,
+      `import { services } from "../../lib/server/composition";`,
     ],
     [
       "service",

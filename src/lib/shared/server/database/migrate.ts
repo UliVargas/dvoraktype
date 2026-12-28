@@ -48,7 +48,7 @@ export async function runMigrations(
     await client`select pg_advisory_lock(${MIGRATION_LOCK_ID})`;
     // ...and once it's ours, keep table-lock waits short: while an ALTER waits
     // for its exclusive lock, other queries on that table queue behind it.
-    // A timed-out migration rolls back and is retried (55P03, src/server/retry.ts).
+    // A timed-out migration rolls back and is retried (55P03, see retry.ts).
     await client`select set_config('lock_timeout', '5s', false)`;
     await baselineIfNeeded(client, migrationsFolder);
     await migrate(drizzle(client), { migrationsFolder });
@@ -83,7 +83,9 @@ async function baselineIfNeeded(
     select table_name as name from information_schema.tables
     where table_schema = 'public' and table_name in ${client(INITIAL_TABLES)}
   `;
-  const missing = INITIAL_TABLES.filter((t) => !present.some((p) => p.name === t));
+  const missing = INITIAL_TABLES.filter(
+    (t) => !present.some((p) => p.name === t),
+  );
   if (missing.length > 0) {
     throw new Error(
       `Refusing to baseline: the database has some initial tables but is missing initial tables: ${missing.join(", ")}`,

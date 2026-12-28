@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MIGRATION_LOCK_ID, runMigrations } from "./migrate";
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
-const migrationsDir = join(__dirname, "..", "..", "drizzle");
+const migrationsDir = join(process.cwd(), "drizzle");
 
 // Each test gets its own throwaway database on the test server
 describe.skipIf(!testDatabaseUrl)("runMigrations (Postgres)", () => {
@@ -17,7 +17,8 @@ describe.skipIf(!testDatabaseUrl)("runMigrations (Postgres)", () => {
   });
 
   afterAll(async () => {
-    for (const name of created) await admin.unsafe(`drop database if exists "${name}" with (force)`);
+    for (const name of created)
+      await admin.unsafe(`drop database if exists "${name}" with (force)`);
     await admin.end();
   });
 
@@ -45,7 +46,12 @@ describe.skipIf(!testDatabaseUrl)("runMigrations (Postgres)", () => {
   it("baselines a database pushed from the full initial schema", async () => {
     const url = await freshDatabase();
     const db = postgres(url, { max: 1, onnotice: () => {} });
-    await db.unsafe(readFileSync(join(migrationsDir, "0000_tricky_owl.sql"), "utf8").replaceAll("--> statement-breakpoint", ""));
+    await db.unsafe(
+      readFileSync(
+        join(migrationsDir, "0000_tricky_owl.sql"),
+        "utf8",
+      ).replaceAll("--> statement-breakpoint", ""),
+    );
     await db.end();
 
     await expect(runMigrations(url, migrationsDir)).resolves.toBeUndefined();
@@ -56,7 +62,12 @@ describe.skipIf(!testDatabaseUrl)("runMigrations (Postgres)", () => {
     // Bring the database to the state before the schema-hardening migration
     const db = postgres(url, { max: 1, onnotice: () => {} });
     for (const file of ["0000_tricky_owl.sql", "0001_ambitious_glorian.sql"]) {
-      await db.unsafe(readFileSync(join(migrationsDir, file), "utf8").replaceAll("--> statement-breakpoint", ""));
+      await db.unsafe(
+        readFileSync(join(migrationsDir, file), "utf8").replaceAll(
+          "--> statement-breakpoint",
+          "",
+        ),
+      );
     }
     await db`insert into users (id, created_at) values ('u1', '2026-01-02 03:04:05')`;
     // Legacy rows saved before validation existed, out of today's ranges
@@ -69,20 +80,26 @@ describe.skipIf(!testDatabaseUrl)("runMigrations (Postgres)", () => {
     const after = postgres(url, { max: 1, onnotice: () => {} });
     try {
       const [user] = await after`select created_at from users where id = 'u1'`;
-      expect((user.created_at as Date).toISOString()).toBe("2026-01-02T03:04:05.000Z");
-      const [{ count }] = await after`select count(*)::int as count from free_practice_stats`;
+      expect((user.created_at as Date).toISOString()).toBe(
+        "2026-01-02T03:04:05.000Z",
+      );
+      const [{ count }] =
+        await after`select count(*)::int as count from free_practice_stats`;
       expect(count).toBe(1);
 
       // Legacy values are clamped into range so later updates of those rows
       // (best-of upserts keep the stored value) don't violate the checks
-      const [legacy] = await after`select best_wpm, best_accuracy from lesson_progress where id = 'lp1'`;
+      const [legacy] =
+        await after`select best_wpm, best_accuracy from lesson_progress where id = 'lp1'`;
       expect([legacy.best_wpm, legacy.best_accuracy]).toEqual([300, 100]);
       await after`update lesson_progress set best_wpm = greatest(best_wpm, 55), attempts = attempts + 1 where id = 'lp1'`;
-      const [practice] = await after`select wpm, accuracy from free_practice_stats`;
+      const [practice] =
+        await after`select wpm, accuracy from free_practice_stats`;
       expect([practice.wpm, practice.accuracy]).toEqual([300, 100]);
 
       // The checks are fully validated, not just enforced for new rows
-      const unvalidated = await after`select conname from pg_constraint where contype = 'c' and not convalidated`;
+      const unvalidated =
+        await after`select conname from pg_constraint where contype = 'c' and not convalidated`;
       expect(unvalidated).toEqual([]);
 
       // New rows must respect the ranges
@@ -104,7 +121,10 @@ describe.skipIf(!testDatabaseUrl)("runMigrations (Postgres)", () => {
 
       const indexes = await after<{ indexname: string }[]>`
         select indexname from pg_indexes where indexname in ('free_practice_stats_user_idx', 'feedbacks_user_idx')`;
-      expect(indexes.map((i) => i.indexname).sort()).toEqual(["feedbacks_user_idx", "free_practice_stats_user_idx"]);
+      expect(indexes.map((i) => i.indexname).sort()).toEqual([
+        "feedbacks_user_idx",
+        "free_practice_stats_user_idx",
+      ]);
     } finally {
       await after.end();
     }
@@ -115,9 +135,9 @@ describe.skipIf(!testDatabaseUrl)("runMigrations (Postgres)", () => {
     const holder = postgres(url, { max: 1, onnotice: () => {} });
     await holder`select pg_advisory_lock(${MIGRATION_LOCK_ID})`;
     try {
-      await expect(runMigrations(url, migrationsDir, { advisoryLockTimeoutMs: 300 })).rejects.toThrow(
-        /lock timeout/i,
-      );
+      await expect(
+        runMigrations(url, migrationsDir, { advisoryLockTimeoutMs: 300 }),
+      ).rejects.toThrow(/lock timeout/i);
     } finally {
       await holder.end();
     }

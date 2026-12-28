@@ -1,6 +1,6 @@
 import { eq, and, desc, sql } from 'drizzle-orm';
-import { db } from '../db';
-import { users, lessonProgress, exerciseProgress, freePracticeStats, userSettings, feedbacks } from '../db/schema';
+import { db } from '../lib/shared/server/database';
+import { users, lessonProgress, exerciseProgress, freePracticeStats, userSettings, feedbacks } from '../lib/shared/server/database/schema';
 import { DEFAULT_LAYOUT } from '../lib/modules/keyboard/layout-registry';
 import { evaluateExercise, getLessonById, isLessonUnlocked, resumePoint } from '../lib/modules/lessons/lesson-rules';
 

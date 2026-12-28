@@ -22,8 +22,8 @@ import {
   meetsLessonGoals,
 } from "../../../lib/modules/lessons/lesson-rules";
 import { progressService } from "../../../server/progress.service";
-import { getSessionId } from "../../../server/session";
-import { withFallback } from "../../../server/fallback";
+import { getSessionId } from "../../../lib/modules/visitors/server/visitors.session";
+import { withFallback } from "../../../lib/shared/server/fallback";
 import { exerciseResultSchema } from "../../../lib/modules/lessons/schemas/exercise-result.schema";
 import { getLayoutDefinition } from "../../../lib/modules/keyboard/layout-registry";
 import { type TypingStats } from "../../../lib/modules/typing/typing-types";

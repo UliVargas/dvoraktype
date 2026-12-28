@@ -3,8 +3,8 @@ import { routeLoader$, useNavigate, type DocumentHead } from "@builder.io/qwik-c
 import { lessons } from "../lib/modules/lessons/lesson-catalog";
 import { lessonForLayout, lessonStatus } from "../lib/modules/lessons/lesson-rules";
 import { progressService } from "../server/progress.service";
-import { ensureRequestSessionId } from "../server/session";
-import { withFallback } from "../server/fallback";
+import { ensureRequestSessionId } from "../lib/modules/visitors/server/visitors.session";
+import { withFallback } from "../lib/shared/server/fallback";
 import { LessonCard } from "../components/ui/lesson-card";
 import { ProgressBar } from "../components/ui/progress-bar";
 import { Keyboard } from "../components/ui/keyboard";

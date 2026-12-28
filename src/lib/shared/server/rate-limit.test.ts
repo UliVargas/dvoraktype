@@ -16,7 +16,11 @@ describe("createRateLimiter", () => {
   });
 
   it("tracks keys independently", () => {
-    const limiter = createRateLimiter({ limit: 1, windowMs: 1000, now: clock().now });
+    const limiter = createRateLimiter({
+      limit: 1,
+      windowMs: 1000,
+      now: clock().now,
+    });
     expect(limiter.take("a")).toBe(true);
     expect(limiter.take("b")).toBe(true);
     expect(limiter.take("a")).toBe(false);
@@ -42,7 +46,11 @@ describe("createRateLimiter", () => {
   });
 
   it("takeAll consumes every key only when all of them are under the limit", () => {
-    const limiter = createRateLimiter({ limit: 1, windowMs: 1000, now: clock().now });
+    const limiter = createRateLimiter({
+      limit: 1,
+      windowMs: 1000,
+      now: clock().now,
+    });
     expect(limiter.takeAll(["ip:1", "session:a"])).toBe(true);
 
     // The session is exhausted: the new IP must not lose quota for that denial
@@ -51,7 +59,11 @@ describe("createRateLimiter", () => {
   });
 
   it("release refunds attempts that did not complete", () => {
-    const limiter = createRateLimiter({ limit: 1, windowMs: 1000, now: clock().now });
+    const limiter = createRateLimiter({
+      limit: 1,
+      windowMs: 1000,
+      now: clock().now,
+    });
     limiter.takeAll(["ip:1", "session:a"]);
     limiter.release(["ip:1", "session:a"]);
     expect(limiter.takeAll(["ip:1", "session:a"])).toBe(true);

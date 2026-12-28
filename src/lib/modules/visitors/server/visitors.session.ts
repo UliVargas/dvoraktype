@@ -1,5 +1,3 @@
-import type { CookieOptions } from "@builder.io/qwik-city";
-
 // ===================================================================
 // Anonymous session cookie.
 // The session id is the only credential a visitor has, so it is
@@ -12,17 +10,27 @@ export const SESSION_COOKIE = "sessionId";
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// The subset of Qwik City's Cookie API this module needs
+export interface SessionCookieOptions {
+  path: string;
+  maxAge: [number, "days"];
+  httpOnly: boolean;
+  sameSite: "lax";
+  secure: boolean;
+}
+
+// The subset of the framework's cookie API this module needs
 interface CookieJar {
   get(name: string): { value: string } | null;
-  set(name: string, value: string, options?: CookieOptions): void;
+  set(name: string, value: string, options: SessionCookieOptions): void;
 }
 
 export function isValidSessionId(value: string): boolean {
   return UUID_PATTERN.test(value);
 }
 
-export function sessionCookieOptions(isProduction: boolean): CookieOptions {
+export function sessionCookieOptions(
+  isProduction: boolean,
+): SessionCookieOptions {
   return {
     path: "/",
     maxAge: [365, "days"],

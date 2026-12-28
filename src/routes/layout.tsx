@@ -11,8 +11,8 @@ import { routeLoader$ } from "@builder.io/qwik-city";
 import { type LayoutVariant } from "../lib/modules/keyboard/keyboard-types";
 import { DEFAULT_LAYOUT, isLayoutVariant } from "../lib/modules/keyboard/layout-registry";
 import { progressService } from "../server/progress.service";
-import { ensureRequestSessionId } from "../server/session";
-import { withFallback } from "../server/fallback";
+import { ensureRequestSessionId } from "../lib/modules/visitors/server/visitors.session";
+import { withFallback } from "../lib/shared/server/fallback";
 
 import {
   LayoutVariantContext,

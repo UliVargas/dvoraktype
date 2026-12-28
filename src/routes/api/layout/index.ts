@@ -1,7 +1,7 @@
 import type { RequestHandler } from "@builder.io/qwik-city";
 import { progressService } from "../../../server/progress.service";
 import { parseLayoutRequest } from "../../../lib/modules/keyboard/schemas/layout.schema";
-import { getSessionId } from "../../../server/session";
+import { getSessionId } from "../../../lib/modules/visitors/server/visitors.session";
 
 export const onPost: RequestHandler = async (requestEvent) => {
   const sessionId = getSessionId(requestEvent.cookie);

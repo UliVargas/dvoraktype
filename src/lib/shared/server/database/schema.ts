@@ -1,5 +1,4 @@
 import { sql } from "drizzle-orm";
-import { MAX_ACCURACY, MAX_WPM } from "../lib/modules/typing/typing-limits";
 import {
   pgTable,
   text,
@@ -17,11 +16,14 @@ const createdAt = () =>
 const updatedAt = () =>
   timestamp("updated_at", { withTimezone: true }).defaultNow().notNull();
 
-// Same ranges the server validates
+// The ranges in typing-limits.ts, which a shared file can't import.
+// typing-limits.test.ts fails if they stop matching.
+export const WPM_CHECK_MAX = 300;
+export const ACCURACY_CHECK_MAX = 100;
 const wpmInRange = (column: string) =>
-  sql.raw(`${column} between 0 and ${MAX_WPM}`);
+  sql.raw(`${column} between 0 and ${WPM_CHECK_MAX}`);
 const accuracyInRange = (column: string) =>
-  sql.raw(`${column} between 0 and ${MAX_ACCURACY}`);
+  sql.raw(`${column} between 0 and ${ACCURACY_CHECK_MAX}`);
 
 export const users = pgTable("users", {
   id: text("id").primaryKey(), // Session ID
@@ -51,7 +53,10 @@ export const lessonProgress = pgTable(
   (table) => [
     uniqueIndex("user_lesson_idx").on(table.userId, table.lessonId),
     check("lesson_progress_best_wpm_range", wpmInRange("best_wpm")),
-    check("lesson_progress_best_accuracy_range", accuracyInRange("best_accuracy")),
+    check(
+      "lesson_progress_best_accuracy_range",
+      accuracyInRange("best_accuracy"),
+    ),
   ],
 );
 

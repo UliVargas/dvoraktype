@@ -12,7 +12,10 @@ export function createHealthHandler(
   return async (_req: Request, res: Response) => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error("health check timed out")), timeoutMs);
+      timer = setTimeout(
+        () => reject(new Error("health check timed out")),
+        timeoutMs,
+      );
     });
     try {
       await Promise.race([ping(), timeout]);
