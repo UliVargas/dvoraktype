@@ -1,7 +1,7 @@
 import { type CharState, type TypingStats } from "./typing-types";
 
 // ============================================================================
-// Núcleo del motor de escritura (sin dependencias de Qwik)
+// Núcleo del motor de escritura (sin dependencias de la interfaz)
 // ============================================================================
 //
 // Métricas:
