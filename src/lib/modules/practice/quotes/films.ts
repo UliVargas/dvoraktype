@@ -66,16 +66,4 @@ export const filmQuotes: readonly Quote[] = [
     text: "Le haré una oferta que no podrá rechazar.",
     source: "El padrino (1972)",
   },
-  {
-    text: "¿Carreteras? A donde vamos no necesitamos carreteras.",
-    source: "Volver al futuro (1985)",
-  },
-  {
-    text: "Mamá decía que la vida es como una caja de bombones: nunca sabes lo que te va a tocar.",
-    source: "Forrest Gump (1994)",
-  },
-  {
-    text: "Un gran poder conlleva una gran responsabilidad.",
-    source: "Spider-Man (2002)",
-  },
 ];

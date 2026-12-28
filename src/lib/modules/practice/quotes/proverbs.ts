@@ -1,15 +1,8 @@
 import type { Quote } from "../quote-types";
 
 export const proverbQuotes: readonly Quote[] = [
-  {
-    text: "A quien madruga, Dios le ayuda; mas no por mucho madrugar amanece más temprano.",
-    source: "Refrán",
-  },
+  { text: "No por mucho madrugar amanece más temprano.", source: "Refrán" },
   { text: "Más vale pájaro en mano que ciento volando.", source: "Refrán" },
-  {
-    text: "El que mucho abarca poco aprieta, y el que poco abarca, bien sujeta.",
-    source: "Refrán",
-  },
   {
     text: "Cuando las barbas de tu vecino veas pelar, pon las tuyas a remojar.",
     source: "Refrán",
@@ -47,19 +40,11 @@ export const proverbQuotes: readonly Quote[] = [
     text: "No hay mal que dure cien años ni cuerpo que lo resista.",
     source: "Refrán",
   },
-  {
-    text: "En boca cerrada no entran moscas, y al buen callar llaman Sancho.",
-    source: "Refrán",
-  },
   { text: "Quien siembra vientos recoge tempestades.", source: "Refrán" },
   { text: "A caballo regalado no se le mira el diente.", source: "Refrán" },
   { text: "Cuando el gato no está, los ratones bailan.", source: "Refrán" },
   {
     text: "No es oro todo lo que reluce, ni harina lo que blanquea.",
-    source: "Refrán",
-  },
-  {
-    text: "Más vale maña que fuerza, y más a quien Dios esfuerza.",
     source: "Refrán",
   },
   { text: "Agua que no has de beber, déjala correr.", source: "Refrán" },
