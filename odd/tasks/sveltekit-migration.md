@@ -19,7 +19,7 @@ Authorized so far: phases 0 and 1 (L1). Phases 2-5 are planned, not started.
 
 - [x] T1 (S1-S4, S7) inline: Playwright on the production build; one failing test per bug, then the fixes.
 - [x] T2 (S5, S6) inline: ESLint ignores, boundary rules and their test.
-- [ ] T3 (S7) inline: E2E for current flows and contracts, and the CI step.
+- [x] T3 (S7) inline: E2E for current flows and contracts, and the CI step.
 - [ ] T4 (S5) inline: AGENTS.md, CLAUDE.md, README.
 - [ ] T5 (S8) phase 2, domain. Not authorized yet.
 - [ ] T6 (S8) phase 3, server. Not authorized yet.
@@ -33,3 +33,5 @@ Authorized so far: phases 0 and 1 (L1). Phases 2-5 are planned, not started.
 - L3: T1 RED on the production build: title contrast 1.06 (dark) and "En Progreso" badge 1.92 (light); "Tab" key at x = -55 on a 390 px phone, in lessons and practice; "0%" never shown; backdrop bottom 688 of 720. GREEN: 6 of 6, stable over 3 runs of 24. The badges now use dark text in both states. The stat bar picks 2 or 4 columns from its own width.
 - L4: found, not fixed: on a cold load the first keystroke can be lost. `TypingArea` clears its input in a visible task that may run after the user has started typing. It predates this work (1 failure in 72 runs). The SvelteKit port must not repeat it; E2E waits for the network to be idle meanwhile.
 - L5: T2 RED: 31 of 31 cases failed because ESLint ignored every `server/` and `lib/` folder; GREEN 31 of 31. A real `drizzle-orm` import in a service made `pnpm lint` exit 1 (file removed). Linting `src/server` for the first time showed one unused parameter, fixed. Known gap: the rule does not see dynamic `import()`.
+- L6: T3 found three bugs in the current app. Fixed: (a) the build replaced `public/sitemap.xml` with an empty one; after the fix, the responses of 9 probed URLs match the previous build except the sitemap (109 to 2046 bytes); (b) a feedback message that is too short showed only "E", the first letter of the error. Not fixed: (c) when the network fails, "No pudimos guardar tu resultado" never appears, because Qwik does not settle an action whose request fails. It is a `test.fixme` that the SvelteKit port must turn on.
+- L7: T3 GREEN: 29 E2E tests pass and 1 is the known bug, stable over 3 repeats (87 passed, 3 skipped). Vitest 246 passed, 1 skipped, with a real Postgres.

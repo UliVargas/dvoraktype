@@ -118,7 +118,7 @@ export default component$(() => {
                 ></textarea>
                 {action.value?.fieldErrors?.message && (
                   <p class="text-sm text-state-error font-bold mt-1">
-                    {action.value.fieldErrors.message[0]}
+                    {action.value.fieldErrors.message}
                   </p>
                 )}
                 {action.value?.message && (
