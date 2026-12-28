@@ -25,7 +25,7 @@
 // de la 04: con las anteriores era donde más se repetía y se abandonaba.
 // ============================================================================
 
-import type { Lesson } from "../types";
+import type { Lesson } from "./lesson-types";
 
 export const lessons: readonly Lesson[] = [
   // =========================================================================

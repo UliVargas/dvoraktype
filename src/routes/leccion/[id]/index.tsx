@@ -14,14 +14,17 @@ import {
   type DocumentHead,
 } from "@builder.io/qwik-city";
 import { LuArrowLeft } from "@qwikest/icons/lucide";
-import { lessons, lessonForLayout } from "../../../data/lessons";
+import { lessons } from "../../../lib/modules/lessons/lesson-catalog";
+import {
+  exerciseBelongsToLesson,
+  getLessonById,
+  lessonForLayout,
+  meetsLessonGoals,
+} from "../../../lib/modules/lessons/lesson-rules";
 import { progressService } from "../../../server/progress.service";
 import { getSessionId } from "../../../server/session";
 import { withFallback } from "../../../server/fallback";
-import {
-  exerciseBelongsToLesson,
-  exerciseResultSchema,
-} from "../../../server/progress-rules";
+import { exerciseResultSchema } from "../../../lib/modules/lessons/schemas/exercise-result.schema";
 import { getLayoutDefinition } from "../../../lib/modules/keyboard/layout-registry";
 import { type TypingStats } from "../../../lib/modules/typing/typing-types";
 import { TypingArea } from "../../../components/ui/typing-area";
@@ -68,7 +71,7 @@ export const useLessonState = routeLoader$(async (requestEvent) => {
 
 export const useLessonData = routeLoader$((requestEvent) => {
   const lessonId = requestEvent.params.id;
-  const lesson = lessons.find((l) => l.id === lessonId);
+  const lesson = getLessonById(lessonId);
   if (!lesson) {
     throw requestEvent.redirect(302, "/");
   }
@@ -149,9 +152,7 @@ export default component$(() => {
     showResults.value = true;
 
     // Local preview for confetti only; the server decides what is persisted
-    const passedThisExercise =
-      stats.wpm >= current.requiredWpm &&
-      stats.accuracy >= current.requiredAccuracy;
+    const passedThisExercise = meetsLessonGoals(current, stats);
 
     // ===================================================================
     // Confetti
@@ -219,8 +220,7 @@ export default component$(() => {
     lessons[lessons.findIndex((l) => l.id === lessonData.value.id) - 1];
 
   const passedCurrent = currentStats.value
-    ? currentStats.value.wpm >= lesson.value.requiredWpm &&
-      currentStats.value.accuracy >= lesson.value.requiredAccuracy
+    ? meetsLessonGoals(lesson.value, currentStats.value)
     : false;
 
   return (

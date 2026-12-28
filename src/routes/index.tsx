@@ -1,6 +1,7 @@
 import { component$ } from "@builder.io/qwik";
 import { routeLoader$, useNavigate, type DocumentHead } from "@builder.io/qwik-city";
-import { lessons, lessonForLayout } from "../data/lessons";
+import { lessons } from "../lib/modules/lessons/lesson-catalog";
+import { lessonForLayout, lessonStatus } from "../lib/modules/lessons/lesson-rules";
 import { progressService } from "../server/progress.service";
 import { ensureRequestSessionId } from "../server/session";
 import { withFallback } from "../server/fallback";
@@ -95,22 +96,10 @@ export default component$(() => {
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {lessons.map((lesson, index) => {
+          {lessons.map((lesson) => {
             const p = progressData.value.progressMap[lesson.id];
 
-            let status: "locked" | "available" | "in-progress" | "completed" =
-              "locked";
-
-            if (p?.completed) {
-              status = "completed";
-            } else if (p?.inProgress) {
-              status = "in-progress";
-            } else if (
-              index === 0 ||
-              progressData.value.progressMap[lessons[index - 1].id]?.completed
-            ) {
-              status = "available";
-            }
+            const status = lessonStatus(lesson.id, progressData.value.progressMap);
 
             return (
               <LessonCard

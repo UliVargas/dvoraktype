@@ -10,7 +10,7 @@ import { getRandomQuote, type Quote } from "../../data/quotes";
 import { progressService } from "../../server/progress.service";
 import { getSessionId } from "../../server/session";
 import { saveErrorOf } from "../../components/ui/save-result";
-import { freePracticeResultSchema } from "../../server/progress-rules";
+import { freePracticeResultSchema } from "../../lib/modules/practice/schemas/free-practice-result.schema";
 import { useLayoutVariant } from "../../context/layout-context";
 import { pageHead } from "../../components/router-head/seo";
 

@@ -1,8 +1,7 @@
 import { component$, type QRL } from "@builder.io/qwik";
 import { LuLock, LuZap, LuTarget } from "@qwikest/icons/lucide";
-import type { Lesson } from "../../data/types";
-
-export type LessonStatus = "locked" | "available" | "in-progress" | "completed";
+import type { Lesson } from "../../lib/modules/lessons/lesson-types";
+import type { LessonStatus } from "../../lib/modules/lessons/lesson-rules";
 
 export interface LessonCardProps {
   lesson: Lesson;

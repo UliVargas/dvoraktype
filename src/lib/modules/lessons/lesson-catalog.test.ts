@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { lessons, lessonForLayout, taughtKeys } from ".";
+import { lessons } from "./lesson-catalog";
+import { lessonForLayout, taughtKeys } from "./lesson-rules";
 import {
   LAYOUT_VARIANT_IDS,
   getKeyCodesForChar,
   getLayoutDefinition,
-} from "../../lib/modules/keyboard/layout-registry";
-import type { LayoutVariant } from "../../lib/modules/keyboard/keyboard-types";
+} from "../keyboard/layout-registry";
+import type { LayoutVariant } from "../keyboard/keyboard-types";
 
 function isTypeable(variant: LayoutVariant, char: string): boolean {
   return (
@@ -20,7 +21,9 @@ function isTypeable(variant: LayoutVariant, char: string): boolean {
 function untaughtChars(variant: LayoutVariant, lessonId: string, text: string) {
   const taught = taughtKeys(lessonId, variant);
   if (taught.includes("Shift")) {
-    return [...new Set([...text])].filter((c) => c !== " " && !isTypeable(variant, c));
+    return [...new Set([...text])].filter(
+      (c) => c !== " " && !isTypeable(variant, c),
+    );
   }
   const compositions = getLayoutDefinition(variant).deadKeyCompositions;
   const ok = (c: string): boolean =>
@@ -36,7 +39,10 @@ describe("lessons per layout", () => {
       const problems = lessons.flatMap((base) => {
         const lesson = lessonForLayout(base, variant);
         return lesson.exercises
-          .map((e) => ({ exercise: e.id, chars: untaughtChars(variant, lesson.id, e.content) }))
+          .map((e) => ({
+            exercise: e.id,
+            chars: untaughtChars(variant, lesson.id, e.content),
+          }))
           .filter((p) => p.chars.length > 0);
       });
       expect(problems).toEqual([]);
@@ -62,16 +68,20 @@ describe("lessons per layout", () => {
 
   it("names the dead key each layout uses for accents", () => {
     const accents = lessons.find((l) => l.id === "leccion-09")!;
-    expect(lessonForLayout(accents, "es-dvorak-xkb").description).toContain("tecla muerta ´");
-    expect(lessonForLayout(accents, "us-dvorak-intl").description).toContain("tecla muerta '");
+    expect(lessonForLayout(accents, "es-dvorak-xkb").description).toContain(
+      "tecla muerta ´",
+    );
+    expect(lessonForLayout(accents, "us-dvorak-intl").description).toContain(
+      "tecla muerta '",
+    );
   });
 
   it("keeps exercise ids and order on every layout, so saved progress still matches", () => {
     for (const variant of LAYOUT_VARIANT_IDS) {
       for (const base of lessons) {
-        expect(lessonForLayout(base, variant).exercises.map((e) => e.id)).toEqual(
-          base.exercises.map((e) => e.id),
-        );
+        expect(
+          lessonForLayout(base, variant).exercises.map((e) => e.id),
+        ).toEqual(base.exercises.map((e) => e.id));
       }
     }
   });

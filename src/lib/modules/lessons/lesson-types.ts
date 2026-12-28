@@ -1,4 +1,4 @@
-import type { LayoutVariant } from "../lib/modules/keyboard/keyboard-types";
+import type { LayoutVariant } from "../keyboard/keyboard-types";
 
 export type ExerciseType = "letters" | "words" | "sentences";
 
@@ -28,5 +28,7 @@ export interface Lesson {
   readonly requiredWpm: number;
   readonly requiredAccuracy: number;
   /** Texts written for es-dvorak-xkb, replaced per layout where they differ. */
-  readonly layoutOverrides?: Partial<Record<LayoutVariant, LessonLayoutOverride>>;
+  readonly layoutOverrides?: Partial<
+    Record<LayoutVariant, LessonLayoutOverride>
+  >;
 }

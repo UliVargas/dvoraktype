@@ -1,9 +1,8 @@
 import { eq, and, desc, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { users, lessonProgress, exerciseProgress, freePracticeStats, userSettings, feedbacks } from '../db/schema';
-import { lessons } from '../data/lessons';
 import { DEFAULT_LAYOUT } from '../lib/modules/keyboard/layout-registry';
-import { evaluateExercise, isLessonUnlocked } from './progress-rules';
+import { evaluateExercise, getLessonById, isLessonUnlocked, resumePoint } from '../lib/modules/lessons/lesson-rules';
 
 export const progressService = {
   async submitFeedback(sessionId: string, type: string, message: string) {
@@ -43,18 +42,13 @@ export const progressService = {
       .where(and(eq(exerciseProgress.userId, sessionId), eq(exerciseProgress.lessonId, lessonId)))
       .orderBy(desc(exerciseProgress.updatedAt));
     
-    const lesson = lessons.find(l => l.id === lessonId);
+    const lesson = getLessonById(lessonId);
     if (!lesson) return { nextExerciseIndex: 0, completedExercises: [], isComplete: false };
 
     const completedSet = new Set(exercises.filter(e => e.passed).map(e => e.exerciseId));
-    const firstPending = lesson.exercises.findIndex(e => !completedSet.has(e.id));
-    const isComplete = firstPending === -1;
-
     return {
-      // A completed lesson reopens on its last exercise
-      nextExerciseIndex: isComplete ? lesson.exercises.length - 1 : firstPending,
+      ...resumePoint(lesson, completedSet),
       completedExercises: Array.from(completedSet),
-      isComplete,
     };
   },
 
@@ -79,7 +73,7 @@ export const progressService = {
     if (!evaluation) {
       throw new Error(`Unknown exercise ${exerciseId} in lesson ${lessonId}`);
     }
-    const lesson = lessons.find((l) => l.id === lessonId)!;
+    const lesson = getLessonById(lessonId)!;
 
     await this.ensureUser(sessionId);
 
@@ -112,7 +106,7 @@ export const progressService = {
         eq(exerciseProgress.passed, true),
       ));
     const passedIds = new Set(passedExercises.map((e) => e.exerciseId));
-    const completed = lesson.exercises.every((e) => passedIds.has(e.id));
+    const completed = resumePoint(lesson, passedIds).isComplete;
 
     await db.insert(lessonProgress).values({
       userId: sessionId,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import legacyKeyCodes from "./__fixtures__/legacy-key-codes.json";
-import { lessons } from "../../../data/lessons";
+import { lessons } from "../lessons/lesson-catalog";
 import { quotesEs } from "../../../data/quotes";
 import { commonWordsEn, commonWordsEs } from "../../../data/words";
 import {
