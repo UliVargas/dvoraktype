@@ -1,8 +1,9 @@
 import { component$ } from "@builder.io/qwik";
 import { Form, routeAction$, zod$ } from "@builder.io/qwik-city";
 import type { DocumentHead } from "@builder.io/qwik-city";
-import { progressService } from "../../server/progress.service";
-import { feedbackLimiter } from "../../lib/shared/server/rate-limit";
+import { feedbackService } from "../../lib/server/composition";
+import { appError } from "../../lib/server/errors";
+import { toFailure } from "../../lib/shared/server/errors/app-error";
 import { feedbackSchema, isHoneypotFilled } from "../../lib/modules/feedback/schemas/feedback.schema";
 import { ensureRequestSessionId } from "../../lib/modules/visitors/server/visitors.session";
 import { Button } from "../../components/ui/button";
@@ -17,11 +18,14 @@ export const useSubmitFeedback = routeAction$(
     // Pretend success so bots don't learn to skip the hidden field
     if (isHoneypotFilled(data)) return { success: true };
 
-    const limitKeys = [`ip:${requestEvent.clientConn.ip}`, `session:${sessionId}`];
-    if (!feedbackLimiter.takeAll(limitKeys)) {
-      return requestEvent.fail(429, {
-        message: "Has enviado demasiados mensajes. Inténtalo de nuevo más tarde.",
-      });
+    try {
+      await feedbackService.submit(
+        { visitorId: sessionId, ip: requestEvent.clientConn.ip },
+        data,
+      );
+    } catch (error) {
+      const failure = toFailure(error, appError("FEEDBACK_NOT_SAVED"));
+      return requestEvent.fail(failure.status, { message: failure.message });
     }
 
     // TEMPORARY (2026-10-28): find out which X-Forwarded-For entry Railway's
@@ -35,18 +39,7 @@ export const useSubmitFeedback = routeAction$(
         chosenIp: requestEvent.clientConn.ip,
       }),
     );
-
-    try {
-      await progressService.submitFeedback(sessionId, data.type, data.message);
-      return { success: true };
-    } catch (error) {
-      console.error("Saving feedback failed", error);
-      // A failed save shouldn't count against the visitor's quota
-      feedbackLimiter.release(limitKeys);
-      return requestEvent.fail(503, {
-        message: "Hubo un error al enviar tu sugerencia.",
-      });
-    }
+    return { success: true };
   },
   zod$(feedbackSchema),
 );

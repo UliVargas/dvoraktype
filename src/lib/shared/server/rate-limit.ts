@@ -64,7 +64,3 @@ export function createRateLimiter({
     size: () => windows.size,
   };
 }
-
-// Feedback form: at most 5 messages per hour per client IP and per session
-export const FEEDBACK_LIMIT = { limit: 5, windowMs: 60 * 60 * 1000 };
-export const feedbackLimiter = createRateLimiter(FEEDBACK_LIMIT);

@@ -1,18 +1,10 @@
 import { eq, and, desc, sql } from 'drizzle-orm';
 import { db } from '../lib/shared/server/database';
-import { users, lessonProgress, exerciseProgress, freePracticeStats, userSettings, feedbacks } from '../lib/shared/server/database/schema';
+import { users, lessonProgress, exerciseProgress, freePracticeStats, userSettings } from '../lib/shared/server/database/schema';
 import { DEFAULT_LAYOUT } from '../lib/modules/keyboard/layout-registry';
 import { evaluateExercise, getLessonById, isLessonUnlocked, resumePoint } from '../lib/modules/lessons/lesson-rules';
 
 export const progressService = {
-  async submitFeedback(sessionId: string, type: string, message: string) {
-    await this.ensureUser(sessionId);
-    await db.insert(feedbacks).values({
-      userId: sessionId,
-      type,
-      message,
-    });
-  },
   async ensureUser(sessionId: string) {
     // Atomic upsert: route loaders run in parallel, so select-then-insert races on users_pkey.
     await db.insert(users).values({ id: sessionId }).onConflictDoNothing({ target: users.id });
