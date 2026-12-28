@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import LogoIcon from "./LogoIcon.svelte";
+  import Logo from "./Logo.svelte";
 
   interface Props {
     pathname: string;
@@ -35,26 +35,8 @@
   <div
     class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 sm:py-4 flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-4 sm:gap-y-4"
   >
-    <a
-      href="/"
-      aria-label="DvorakType, inicio"
-      class="mr-auto flex items-center gap-2 sm:gap-3 group"
-    >
-      <span
-        class="w-10 h-10 bg-primary rounded-brutal border-2 border-border shadow-brutal-sm flex items-center justify-center transition-all group-hover:translate-x-px group-hover:translate-y-px group-hover:shadow-brutal-pressed"
-      >
-        <LogoIcon class="w-5 h-5 text-primary-foreground" />
-      </span>
-      <span class="max-[359px]:hidden">
-        <span
-          class="block text-base min-[390px]:text-xl font-extrabold tracking-tight text-surface-dark leading-none"
-        >
-          Dvorak<span class="text-primary">Type</span>
-        </span>
-        <span class="hidden sm:block text-xs text-surface-dark/70 font-medium">
-          Domina el Teclado Dvorak
-        </span>
-      </span>
+    <a href="/" aria-label="DvorakType, inicio" class="mr-auto group">
+      <Logo />
     </a>
 
     <nav
