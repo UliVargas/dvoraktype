@@ -1,11 +1,11 @@
 <script lang="ts">
-  import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import CircleCheck from "@lucide/svelte/icons/circle-check";
   import Lightbulb from "@lucide/svelte/icons/lightbulb";
   import Send from "@lucide/svelte/icons/send";
   import { enhance } from "$app/forms";
   import Alert from "#lib/shared/components/ui/Alert.svelte";
   import Button from "#lib/shared/components/ui/Button.svelte";
+  import ChoiceGroup from "#lib/shared/components/ui/ChoiceGroup.svelte";
   import IconTile from "#lib/shared/components/ui/IconTile.svelte";
   import type { PageProps } from "./$types";
 
@@ -23,8 +23,11 @@
         : undefined,
   );
 
-  const FIELD =
-    "bg-surface border-2 border-border p-3 rounded-brutal-sm font-medium placeholder:text-surface-dark/70";
+  const KINDS = [
+    { value: "suggestion", label: "Sugerencia o idea" },
+    { value: "bug", label: "Reporte de error" },
+    { value: "other", label: "Otro" },
+  ];
 </script>
 
 <div class="flex-1 flex flex-col items-center justify-center py-12 px-4">
@@ -69,27 +72,7 @@
             };
           })}
         >
-          <div class="flex flex-col gap-2">
-            <label for="type" class="font-bold text-surface-dark">
-              Tipo de Mensaje
-            </label>
-            <div class="relative">
-              <select
-                name="type"
-                id="type"
-                class={[FIELD, "w-full pr-11 cursor-pointer appearance-none"]}
-                required
-              >
-                <option value="suggestion">Sugerencia o idea</option>
-                <option value="bug">Reporte de error</option>
-                <option value="other">Otro</option>
-              </select>
-              <ChevronDown
-                class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 pointer-events-none"
-                aria-hidden="true"
-              />
-            </div>
-          </div>
+          <ChoiceGroup legend="Tipo de Mensaje" name="type" options={KINDS} />
 
           <div class="flex flex-col gap-2">
             <label for="message" class="font-bold text-surface-dark">
@@ -99,7 +82,7 @@
               name="message"
               id="message"
               rows={5}
-              class={[FIELD, "resize-y min-h-[120px]"]}
+              class="bg-surface border-2 border-border p-3 rounded-brutal-sm font-medium placeholder:text-surface-dark/70 resize-y min-h-[120px]"
               placeholder="Describe tu idea, problema o comentario con el mayor detalle posible..."
               maxlength={2000}
               required

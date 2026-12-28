@@ -62,9 +62,15 @@ test("the chosen theme survives a reload", async ({ page }) => {
 
 test("feedback is accepted", async ({ page }) => {
   await page.goto("/sugerencias/");
-  await page.getByLabel("Tipo de Mensaje").selectOption("bug");
+  const kinds = page.getByRole("group", { name: "Tipo de Mensaje" });
+  await expect(
+    kinds.getByRole("radio", { name: "Sugerencia o idea" }),
+  ).toBeChecked();
+  await kinds.getByText("Reporte de error").click();
   await page.getByLabel("Tu Mensaje").fill("Mensaje de prueba automática.");
+  const request = page.waitForRequest((sent) => sent.method() === "POST");
   await page.getByRole("button", { name: "Enviar Mensaje" }).click();
+  expect((await request).postData()).toContain("bug");
   await expect(
     page.getByRole("heading", { name: "¡Mensaje Recibido!" }),
   ).toBeVisible();
