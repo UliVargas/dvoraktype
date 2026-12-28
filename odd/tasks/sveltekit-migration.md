@@ -37,3 +37,7 @@ Authorized so far: phases 0 and 1 (L1). Phases 2-5 are planned, not started.
 - L7: T3 GREEN: 29 E2E tests pass and 1 is the known bug, stable over 3 repeats (87 passed, 3 skipped). Vitest 246 passed, 1 skipped, with a real Postgres.
 - L8: independent verification of 5eeff1f: S1-S5 and S7 met, S6 partly met, nothing that blocks CI or a deploy. Corrected in one batch, RED first (13 lint cases, 1 E2E): ORM types in services, ports and entities, folder imports, nested rule files and the ORM in `shared/` are now rejected; controllers may use the framework and filters the ORM; the results dialog, 68 px taller since T1, scrolls on a phone held sideways; the cookie test checks `Secure`. Vitest 262 passed, 1 skipped; E2E 30 passed, 1 known bug.
 - L9: accepted for now: the port must keep `data-char-state`, which the practice test reads; `pnpm build` also lints `e2e/`, so a lint error in a test stops a deploy; CI does not upload Playwright traces.
+- L10: 9506625 rechecked: S6 met, no blocker. Native review (risk, resilience, readability, reliability) approved it and was acknowledged; its findings are advisory. Left for later:
+  - Phase 2: reject `./database` imports inside `src/lib/shared/server`; mention filters in AGENTS.md; format `src/server` or its new home, now that Prettier no longer skips it; measure the contrast of the "Completado" badge.
+  - Phase 3: let services import the types of the transaction port, which the guide keeps in `shared/server/database`.
+  - CI: upload Playwright traces when a run fails; lint `e2e/` outside the production build.
