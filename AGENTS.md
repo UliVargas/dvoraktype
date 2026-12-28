@@ -36,7 +36,7 @@ Aplicación web en español para aprender mecanografía en teclado Dvorak (Espa�
 
 ## Arquitectura
 
-Destino, según `06-arquitectura.md` de la guía. Lo nuevo nace aquí. Las reglas puras y los esquemas ya están en los módulos; `src/server` y `src/db` se vacían en la fase 3, y `src/components`, `src/hooks` y `src/context` en la 4.
+Destino, según `06-arquitectura.md` de la guía. Lo nuevo nace aquí. El servidor ya vive aquí; `src/components`, `src/hooks` y `src/context` se vacían en la fase 4.
 
 ```text
 src/lib/
@@ -46,11 +46,14 @@ src/lib/
     schemas/            validación de entrada
     server/             <módulo>.service | ports | repository | filters | entity | mapper | controller
     client/             adaptadores del navegador
+  server/               composition (conecta adaptadores y servicios) y errors (catálogo)
   shared/               solo técnico; nunca importa un módulo
 ```
 
 - Los servicios dependen de puertos. Solo los repositorios, sus filtros y `shared/server/database` usan Drizzle.
 - Un módulo usa otro solo por un puerto inyectado o por sus funciones puras.
+- Las rutas hacen de controlador: toman los servicios de `server/composition` y convierten sus errores con `toFailure`.
+- Lo atómico lo decide el servicio con `TransactionRunner`. Dentro de la transacción, todas las llamadas llevan `ctx`, y lo primero que se escribe es la fila que otros guardados también tocan: ese bloqueo los ordena.
 - `eslint.boundaries.js` aplica estas reglas y `src/lib/shared/architecture-rules.test.ts` las prueba. Una regla nueva lleva su caso en esa prueba. Dentro de un módulo, usa rutas relativas.
 - Lo que el lint aún no ve: los `import()` dinámicos y los archivos `.svelte`, que se añaden al portar la interfaz.
 

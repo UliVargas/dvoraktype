@@ -2,7 +2,8 @@ import { component$ } from "@builder.io/qwik";
 import { routeLoader$, useNavigate, type DocumentHead } from "@builder.io/qwik-city";
 import { lessons } from "../lib/modules/lessons/lesson-catalog";
 import { lessonForLayout, lessonStatus } from "../lib/modules/lessons/lesson-rules";
-import { progressService } from "../server/progress.service";
+import type { LessonProgress } from "../lib/modules/lessons/server/lessons.entity";
+import { lessonsService } from "../lib/server/composition";
 import { ensureRequestSessionId } from "../lib/modules/visitors/server/visitors.session";
 import { withFallback } from "../lib/shared/server/fallback";
 import { LessonCard } from "../components/ui/lesson-card";
@@ -21,8 +22,8 @@ export const useLessonsProgress = routeLoader$(async (requestEvent) => {
   const sessionId = ensureRequestSessionId(requestEvent);
 
   const allProgress = await withFallback(
-    () => progressService.getAllLessonProgress(sessionId),
-    {},
+    () => lessonsService.getProgress(sessionId),
+    {} as Record<string, LessonProgress>,
     "Loading lesson progress",
   );
 

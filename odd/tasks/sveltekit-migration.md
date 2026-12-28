@@ -14,7 +14,8 @@ Authorized so far: phases 0 and 1 (L1, live since L11) and phase 2 (L12). Phases
 - S6. "Un import prohibido hace fallar el lint": the guide's dependency rule is enforced on `src/lib/modules` and `src/lib/shared`, and a test proves it with sample code.
 - S7. E2E tests describe behavior through roles, URLs and cookies, so the same suite can judge the SvelteKit port. They cover the contracts that must not change: the `sessionId` cookie, the URLs with their trailing slash, page metadata, `/health`, `/api/layout` and CSRF.
 - S9 (phase 2). "mover las reglas puras, las lecciones, las distribuciones de teclado y el motor de escritura a `src/lib/modules`. No cambia nada visible para tus usuarios, y las pruebas actuales deben seguir pasando igual. En esa fase también cerraría los pendientes de la revisión que le corresponden." Assumption: UI components and the Qwik hook stay where they are until phase 4, and anything that touches the database or cookies until phase 3.
-- S8 (phases 3-5, needs a go-ahead). Target: `src/lib/modules/{lessons,practice,typing,keyboard,feedback,visitors}` and `src/lib/shared`. Order: domain, server (feedback first, lessons last), SvelteKit port, cut-over with a rollback image.
+- S10 (phase 3). "separar `progress.service.ts` en servicios, puertos y repositorios por módulo, con transacciones y un catálogo de errores. Empezaría por `feedback`, que es el más simple, y dejaría `lessons` para el final, porque guarda el progreso." "No prevé cambiar las tablas ni la cookie, y pediría una verificación independiente antes de proponerte integrarla." Responses (status and message) stay the same. Saving a result is atomic, and exercises saved at the same time still complete the lesson.
+- S8 (phases 4-5, needs a go-ahead). Target: `src/lib/modules/{lessons,practice,typing,keyboard,feedback,visitors}` and `src/lib/shared`. Order: domain, server (feedback first, lessons last), SvelteKit port, cut-over with a rollback image.
 
 ## Tasks
 
@@ -26,7 +27,10 @@ Authorized so far: phases 0 and 1 (L1, live since L11) and phase 2 (L12). Phases
 - [x] T5b (S9) 5bcb37c inline: `keyboard` and `typing` modules.
 - [x] T5c (S9) 1b2703d inline: `lessons` module, with the rules now embedded in pages and in the service.
 - [x] T5d (S9) 3e3328b inline: `practice` and `feedback` modules, forwarded headers in `shared/server/http`.
-- [ ] T6 (S8) phase 3, server. Not authorized yet.
+- [x] T6a (S10) 1a4016b inline: shared server code, transaction port, typed errors, boundary rules.
+- [x] T6b (S10) 2b23ab5 inline: `feedback` and `visitors`, composition, error catalogue.
+- [x] T6c (S10) b7ae219 inline: `keyboard` preference and `practice`.
+- [ ] T6d (S10) inline: `lessons`. Risk: item 4 (concurrency). Independent verifier pending.
 - [ ] T7 (S8) phase 4, SvelteKit port; lint `.svelte` files with the same boundaries. Not authorized yet.
 - [ ] T8 (S8) phase 5, cut-over. Not authorized yet.
 
@@ -49,3 +53,6 @@ Authorized so far: phases 0 and 1 (L1, live since L11) and phase 2 (L12). Phases
 - L12 (2026-12-27): "Sí, empieza la fase 2"
 - L13: phase 2 done. Three rules were embedded in pages and in the service (lesson status, lesson goals in three copies, where to resume); RED 6 cases, then GREEN. Vitest 270 passed, 1 skipped; E2E 32 passed, 1 known bug. Compared with main: none of the 263 test names is missing and 8 are new; the three layouts are deep-equal; drizzle-kit finds no schema changes; client JavaScript 184,988 bytes (184,787 before). Assessment: medium, no review due.
 - L14: decisions: layout tables (about 550 lines) and the lesson catalog (about 500) stay whole because they are data, not logic. `practice/words.ts` is only used by a test, as before the move. Formatting `src/server` waits for phase 3, which rewrites those files.
+- L15 (2026-12-28): "Sí, empieza la fase 3".
+- L16: probe on the previous code: 30 of 30 lessons completed when their exercises were saved at once; when the last write failed, the exercise stayed passed with no attempt recorded. A plain transaction would fix the second and break the first (READ COMMITTED: neither save sees the other's exercise), so the lesson row is written first and its lock orders the saves. Both tests were proven by mutation: writing the attempt last fails the first, dropping the transaction fails the second.
+- L17: deviations from the guide: no response envelope (`/api/layout` and the actions keep their contract) and no retry in the transaction adapter (READ COMMITTED raises no serialization conflicts). CHECK limits are repeated in the schema because `shared/` can't import a module; a test keeps them equal.

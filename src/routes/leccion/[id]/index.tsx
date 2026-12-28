@@ -16,12 +16,13 @@ import {
 import { LuArrowLeft } from "@qwikest/icons/lucide";
 import { lessons } from "../../../lib/modules/lessons/lesson-catalog";
 import {
-  exerciseBelongsToLesson,
   getLessonById,
   lessonForLayout,
   meetsLessonGoals,
 } from "../../../lib/modules/lessons/lesson-rules";
-import { progressService } from "../../../server/progress.service";
+import { lessonsService } from "../../../lib/server/composition";
+import { appError } from "../../../lib/server/errors";
+import { toFailure } from "../../../lib/shared/server/errors/app-error";
 import { getSessionId } from "../../../lib/modules/visitors/server/visitors.session";
 import { withFallback } from "../../../lib/shared/server/fallback";
 import { exerciseResultSchema } from "../../../lib/modules/lessons/schemas/exercise-result.schema";
@@ -43,7 +44,7 @@ export const useLessonState = routeLoader$(async (requestEvent) => {
   // With the database down nothing can be saved anyway (the action reports it),
   // so the page degrades to an unlocked lesson starting at its first exercise
   const unlocked = await withFallback(
-    () => progressService.isLessonUnlocked(sessionId, lessonId),
+    () => lessonsService.isUnlocked(sessionId, lessonId),
     true,
     "Checking the lesson lock",
   );
@@ -58,7 +59,7 @@ export const useLessonState = routeLoader$(async (requestEvent) => {
     };
   }
   const state = await withFallback(
-    () => progressService.getLessonState(sessionId, lessonId),
+    () => lessonsService.getState(sessionId, lessonId),
     {
       nextExerciseIndex: 0,
       completedExercises: [] as string[],
@@ -82,17 +83,11 @@ export const useSaveExercise = routeAction$(async (data, requestEvent) => {
   const sessionId = getSessionId(requestEvent.cookie);
   if (!sessionId) return { success: false };
 
-  // Database failures are logged and returned as a JSON 503: a thrown error
-  // becomes an HTML 500 that Qwik's client handles by navigating away, so
-  // the page could never tell the user the result wasn't saved.
+  // Failures are returned as JSON: a thrown error becomes an HTML 500 that
+  // Qwik's client handles by navigating away, so the page could never tell
+  // the user the result wasn't saved.
   try {
-    if (!(await progressService.isLessonUnlocked(sessionId, data.lessonId))) {
-      return requestEvent.fail(403, { message: "Lesson is locked" });
-    }
-    if (!exerciseBelongsToLesson(data.lessonId, data.exerciseId)) {
-      return requestEvent.fail(400, { message: "Unknown lesson or exercise" });
-    }
-    await progressService.saveExerciseResult(
+    await lessonsService.saveExerciseResult(
       sessionId,
       data.lessonId,
       data.exerciseId,
@@ -100,11 +95,8 @@ export const useSaveExercise = routeAction$(async (data, requestEvent) => {
     );
     return { success: true };
   } catch (error) {
-    console.error("Saving an exercise result failed", error);
-    return requestEvent.fail(503, {
-      message:
-        "No se pudo guardar el resultado. Inténtalo de nuevo en unos minutos.",
-    });
+    const failure = toFailure(error, appError("RESULT_NOT_SAVED"));
+    return requestEvent.fail(failure.status, { message: failure.message });
   }
 }, zod$(exerciseResultSchema));
 
