@@ -20,7 +20,7 @@ const COMMIT_PATTERN = new RegExp(
 );
 const GENERATED_PATTERN = /^(fixup|squash|amend)! |^Merge |^(Revert|Reapply) "/;
 const ATTRIBUTION_PATTERN =
-  /^co-authored-by:|^\W*generated (with|by) \W*(claude|chatgpt|codex|copilot|cursor|gemini|opencode)|🤖/im;
+  /^co-authored-by:|\bgenerated (with|by) \W*((github|openai|google|anthropic) )?(claude|chatgpt|codex|copilot|cursor|gemini|opencode)\b|🤖/im;
 // `git commit -v` puts the diff below this line
 const SCISSORS_PATTERN = /^# -+ >8 -+$/m;
 const MAX_FIRST_LINE = 72;

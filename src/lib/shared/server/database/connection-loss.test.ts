@@ -93,50 +93,86 @@ describe.skipIf(!testDatabaseUrl)("losing the connection (Postgres)", () => {
   });
 
   // The driver asks for the array types on every new connection, in a promise of
-  // its own. Vitest fails the run on the unhandled rejection.
-  it.each([
-    ["query", (client: postgres.Sql) => client`select 1`],
-    [
-      "transaction",
-      (client: postgres.Sql) => client.begin((tx) => tx`select 1`),
-    ],
-  ])("survives a reset while a %s waits for the types", async (_, start) => {
-    const { hostname, port } = new URL(testDatabaseUrl!);
-    let resets = 0;
-    const proxy = createServer((incoming) => {
-      const outgoing = connect(Number(port || 5432), hostname);
-      incoming.on("data", (data) => {
-        if (resets === 0 && data.includes("pg_catalog.pg_type")) {
-          resets++;
-          incoming.resetAndDestroy();
-        } else outgoing.write(data);
+  // its own. Vitest fails the run on an unhandled rejection.
+  const TYPES_QUERY = "pg_catalog.pg_type";
+
+  const starts: [string, (client: postgres.Sql) => Promise<unknown>][] = [
+    ["query", (client) => client`select 1`],
+    ["transaction", (client) => client.begin((tx) => tx`select 1`)],
+  ];
+
+  it.each(starts)(
+    "fails a %s whose connection resets loading the types",
+    async (_, start) => {
+      let resets = 0;
+      const proxy = await openProxy((data, incoming) => {
+        if (resets > 0 || !data.includes(TYPES_QUERY)) return data;
+        resets++;
+        incoming.resetAndDestroy();
       });
-      outgoing.pipe(incoming);
-      for (const socket of [incoming, outgoing])
-        socket
-          .on("error", () => {})
-          .on("close", () => {
-            incoming.destroy();
-            outgoing.destroy();
-          });
-    });
-    await new Promise<void>((resolve) => proxy.listen(0, "127.0.0.1", resolve));
-    const url = new URL(testDatabaseUrl!);
-    url.hostname = "127.0.0.1";
-    url.port = String((proxy.address() as AddressInfo).port);
-    const client = postgres(url.toString(), { max: 1, backoff: () => 0 });
-    try {
-      await start(client).then(
-        () => {},
-        () => {},
+      const client = postgres(proxy.url, { max: 1, backoff: () => 0 });
+      try {
+        await expect(start(client)).rejects.toMatchObject({
+          code: "ECONNRESET",
+        });
+        expect(resets).toBe(1);
+        await expect(client`select 3 as value`).resolves.toMatchObject([
+          { value: 3 },
+        ]);
+      } finally {
+        await client.end({ timeout: 0 });
+        proxy.close();
+      }
+    },
+  );
+
+  // The driver's own promise ignores the error, so the caller must get it
+  it.each(starts)(
+    "fails a %s when PostgreSQL refuses the types",
+    async (_, start) => {
+      const proxy = await openProxy((data) =>
+        // Same length: the protocol's messages carry their size
+        Buffer.from(
+          data.toString("latin1").replaceAll(TYPES_QUERY, "pg_catalog.no_type"),
+          "latin1",
+        ),
       );
-      expect(resets).toBe(1);
-      await expect(client`select 3 as value`).resolves.toMatchObject([
-        { value: 3 },
-      ]);
-    } finally {
-      await client.end({ timeout: 0 });
-      proxy.close();
-    }
-  });
+      const client = postgres(proxy.url, { max: 1 });
+      try {
+        await expect(start(client)).rejects.toMatchObject({ code: "42P01" });
+        await expect(client`select 3 as value`).resolves.toMatchObject([
+          { value: 3 },
+        ]);
+      } finally {
+        await client.end({ timeout: 0 });
+        proxy.close();
+      }
+    },
+  );
 });
+
+/** A proxy to the test database; `forward` may change or hold back what is sent. */
+async function openProxy(
+  forward: (data: Buffer, incoming: Socket) => Buffer | undefined,
+) {
+  const url = new URL(testDatabaseUrl!);
+  const { hostname, port } = url;
+  const proxy = createServer((incoming) => {
+    const outgoing = connect(Number(port || 5432), hostname);
+    incoming.on("data", (data: Buffer) => {
+      const sent = forward(data, incoming);
+      if (sent) outgoing.write(sent);
+    });
+    outgoing.pipe(incoming);
+    const end = () => {
+      incoming.destroy();
+      outgoing.destroy();
+    };
+    for (const socket of [incoming, outgoing])
+      socket.on("error", end).on("close", end);
+  });
+  await new Promise<void>((resolve) => proxy.listen(0, "127.0.0.1", resolve));
+  url.hostname = "127.0.0.1";
+  url.port = String((proxy.address() as AddressInfo).port);
+  return { url: url.toString(), close: () => proxy.close() };
+}
