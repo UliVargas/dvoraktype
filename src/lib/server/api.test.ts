@@ -70,6 +70,13 @@ describe("sessionApiRoute", () => {
     expect(save).not.toHaveBeenCalled();
   });
 
+  it("says which fields the schema refused", async () => {
+    const { body } = await post({ body: '{"wpm":"fast"}' });
+    expect(body.error.details).toEqual([
+      { field: "wpm", message: expect.any(String) },
+    ]);
+  });
+
   it("accepts JSON with a charset", async () => {
     const contentType = "application/json; charset=utf-8";
     expect((await post({ contentType })).status).toBe(200);

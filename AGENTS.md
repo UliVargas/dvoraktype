@@ -79,7 +79,7 @@ Las pruebas de base de datos y los E2E necesitan un Postgres desechable en `TEST
 
 ```bash
 make            # lista los comandos
-make verify     # lint, formato, tipos, cobertura, validador de commits y E2E
+make verify     # auditoría, lint, formato, tipos, cobertura, validador de commits y E2E
 make audit      # vulnerabilidades en las dependencias
 ```
 

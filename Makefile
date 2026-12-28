@@ -47,7 +47,7 @@ scripts-test: ## Pruebas del validador de commits
 e2e: ## Compila y prueba la build de producción (necesita TEST_DATABASE_URL)
 	pnpm test:e2e
 
-verify: lint check coverage scripts-test e2e ## Todo lo que comprueba la CI, menos la imagen
+verify: audit lint check coverage scripts-test e2e ## Todo lo que comprueba la CI, menos la imagen
 
 audit: ## Vulnerabilidades altas en las dependencias
 	pnpm audit:deps

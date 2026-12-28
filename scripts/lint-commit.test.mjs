@@ -51,6 +51,7 @@ test("accepts git-generated and autosquash messages", () => {
   ok("squash! fix(web): handle worker timeout");
   ok('Merge branch "main" into feature');
   ok('Revert "feat: add world map"');
+  ok('Reapply "feat: add world map"');
 });
 
 test("ignores git comment lines and leading blank lines", () => {
@@ -88,6 +89,17 @@ test("rejects AI attribution trailers", () => {
   bad("feat: add map\n\nCo-Authored-By: Someone <a@b.c>", "attribution");
   bad("feat: add map\n\nco-authored-by: Someone <a@b.c>", "attribution");
   bad("feat: add map\n\nGenerated with Claude Code", "attribution");
+});
+
+test("accepts messages that only talk about generated things", () => {
+  ok("docs: add API reference generated with typedoc");
+  ok("docs: update types\n\nGenerated with drizzle-kit.");
+});
+
+test("ignores the diff that git commit -v adds", () => {
+  ok(
+    "feat: add map\n# ------------------------ >8 ------------------------\n# Do not modify or remove the line above.\n+Generated with Claude Code\n+Co-Authored-By: x",
+  );
 });
 
 test("the command line exits 0 for a valid message and 1 with an explanation otherwise", () => {
