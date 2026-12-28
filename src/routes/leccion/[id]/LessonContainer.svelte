@@ -131,12 +131,12 @@
   />
   <LessonTheory {lesson} />
 
-  <div class="brutal-label flex gap-4 mb-3">
+  <div class="brutal-label flex gap-4 mb-4">
     <span>
       Meta WPM: <span class="text-surface-dark">{lesson.requiredWpm}</span>
     </span>
     <span>
-      Meta Precisión: <span class="text-surface-dark">
+      Meta precisión: <span class="text-surface-dark">
         {lesson.requiredAccuracy}%
       </span>
     </span>
@@ -169,7 +169,7 @@
     {passed}
     stats={result}
     nextLabel={leavingAfter
-      ? "Guardando..."
+      ? "Guardando…"
       : isLastExercise
         ? "Completar"
         : "Siguiente"}

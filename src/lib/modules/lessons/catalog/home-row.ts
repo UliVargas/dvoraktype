@@ -6,15 +6,12 @@ export const homeRowLessons: readonly Lesson[] = [
     id: "leccion-00",
     title: "Introducción al Dvorak",
     summary:
-      "Las vocales van en la mano izquierda y las consonantes más usadas, en la derecha.",
+      "Las vocales van en la mano izquierda y varias consonantes muy usadas, en la derecha.",
     headline: "Tus dedos descansan en la fila guía.",
     description:
-      "¡Bienvenido! El teclado Dvorak está diseñado para la eficiencia. " +
-      'A diferencia del QWERTY, tus dedos descansan en la "Fila Guía" (Home Row). ' +
-      "Ahí encontrarás todas las vocales en la mano izquierda (A O E U I) y las " +
-      'consonantes más usadas en la derecha (D R T N S). Arriba está la "Fila Superior" ' +
-      '(Top Row) y abajo la "Fila Inferior" (Bottom Row). ' +
-      "Este primer ejercicio te servirá para ubicar tus dedos en la Fila Guía.",
+      "En Dvorak, la fila guía reúne todas las vocales en la mano izquierda (A O E U I) " +
+      "y consonantes muy usadas en la derecha (D R T N S). Arriba está la fila superior y abajo, " +
+      "la inferior. Este primer ejercicio te ayuda a ubicar los dedos.",
     keys: ["a", "o", "e", "u", "i", "d", "r", "t", "n", "s"],
     requiredWpm: 6,
     requiredAccuracy: 70,
@@ -28,12 +25,9 @@ export const homeRowLessons: readonly Lesson[] = [
     layoutOverrides: {
       "us-dvorak-intl": {
         description:
-          "¡Bienvenido! El teclado Dvorak está diseñado para la eficiencia. " +
-          'A diferencia del QWERTY, tus dedos descansan en la "Fila Guía" (Home Row). ' +
-          "Ahí encontrarás todas las vocales en la mano izquierda (A O E U I) y las " +
-          'consonantes más usadas en la derecha (D H T N S). Arriba está la "Fila Superior" ' +
-          '(Top Row) y abajo la "Fila Inferior" (Bottom Row). ' +
-          "Este primer ejercicio te servirá para ubicar tus dedos en la Fila Guía.",
+          "En Dvorak, la fila guía reúne todas las vocales en la mano izquierda (A O E U I) " +
+          "y consonantes en la derecha (D H T N S). Arriba está la fila superior y abajo, " +
+          "la inferior. Este primer ejercicio te ayuda a ubicar los dedos.",
         keys: ["a", "o", "e", "u", "i", "d", "h", "t", "n", "s"],
         exercises: { "L0-E1": "aoeui dhtns aoeui dhtns" },
       },
@@ -118,8 +112,8 @@ export const homeRowLessons: readonly Lesson[] = [
     id: "leccion-03",
     title: "Fila guía — Completa",
     description:
-      "Domina toda la fila guía incluyendo las teclas del meñique derecho. " +
-      "Practica combinaciones y palabras usando solo la fila de descanso.",
+      "Domina toda la fila guía, incluidas las teclas del meñique derecho. " +
+      "Practica combinaciones y palabras sin salir de ella.",
     keys: ["´", "ç"],
     requiredWpm: 9,
     requiredAccuracy: 78,

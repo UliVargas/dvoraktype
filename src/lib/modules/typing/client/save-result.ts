@@ -1,5 +1,5 @@
 export const SAVE_ERROR_MESSAGE =
-  "No pudimos guardar tu resultado. Tu progreso de este intento no se registró.";
+  "No pudimos guardar tu resultado. Revisa tu conexión e inténtalo de nuevo.";
 
 // Resolves to a message for the visitor when it wasn't saved
 export async function saveResult(

@@ -11,7 +11,8 @@ export async function openReady(page: Page, path: string) {
 
 // The text to type, as screen readers get it.
 export async function targetText(page: Page): Promise<string> {
-  const id = await typingArea(page).getAttribute("aria-describedby");
+  const ids = await typingArea(page).getAttribute("aria-describedby");
+  const id = ids!.split(" ")[0];
   const text = await page.locator(`[id="${id}"]`).textContent();
   return text!.trim().replace("Texto a escribir: ", "");
 }

@@ -24,7 +24,7 @@ export const load: PageServerLoad = () => ({
   seo: {
     title: "Sugerencias | DvorakType",
     description:
-      "Envía tus sugerencias, reporta bugs y ayúdanos a mejorar DvorakType. Tu feedback es anónimo y muy valioso.",
+      "Envía una sugerencia o reporta un error de DvorakType. No pedimos tu nombre ni tu correo.",
   },
 });
 
@@ -43,9 +43,8 @@ export const actions: Actions = {
     // Pretend success so bots don't learn to skip the hidden field
     if (isHoneypotFilled(form.data)) return { success: true };
 
-    const xForwardedFor = request.headers.get("x-forwarded-for");
     const ip = clientIp(
-      xForwardedFor ?? undefined,
+      request.headers.get("x-forwarded-for") ?? undefined,
       getClientAddress(),
       TRUSTED_PROXY_HOPS,
     );
@@ -55,17 +54,6 @@ export const actions: Actions = {
       const failure = toFailure(error, appError("FEEDBACK_NOT_SAVED"));
       return fail(failure.status, { error: failure.message });
     }
-
-    // TEMPORARY (2026-10-28): confirms TRUSTED_PROXY_HOPS against Railway's edge. After
-    // the rate limit, so at most 5 lines per client and hour.
-    console.log(
-      "[ip-diagnostic]",
-      JSON.stringify({
-        xForwardedFor,
-        xRealIp: request.headers.get("x-real-ip"),
-        chosenIp: ip,
-      }),
-    );
     return { success: true };
   },
 };

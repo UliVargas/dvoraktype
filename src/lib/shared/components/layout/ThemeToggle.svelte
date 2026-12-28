@@ -13,12 +13,12 @@
 <button
   type="button"
   onclick={onToggle}
-  class="brutal-control relative flex items-center w-16 h-9 shrink-0"
-  aria-label="Alternar Tema"
+  class="brutal-control relative flex items-center w-16 h-11 sm:h-9 shrink-0"
+  aria-label="Cambiar tema"
 >
   <span
     class={[
-      "absolute w-6 h-6 rounded-sm border-2 border-border bg-primary transition-transform duration-200 ease-out flex items-center justify-center text-primary-foreground top-1 left-1",
+      "ml-1 w-6 h-6 rounded-sm border-2 border-border bg-primary transition-transform duration-200 ease-out flex items-center justify-center text-primary-foreground",
       isDark ? "translate-x-7" : "translate-x-0",
     ]}
   >

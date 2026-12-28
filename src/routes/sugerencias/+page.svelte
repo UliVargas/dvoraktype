@@ -37,14 +37,13 @@
       <h1
         class="text-3xl md:text-4xl font-black text-surface-dark tracking-tight mb-4 leading-tight"
       >
-        Buzón de Sugerencias
+        Buzón de sugerencias
       </h1>
       <p
-        class="text-surface-dark/80 font-medium max-w-xl mx-auto leading-relaxed"
+        class="text-surface-dark/80 font-medium max-w-xl mx-auto leading-relaxed text-balance"
       >
-        ¿Tienes una idea genial? ¿Encontraste un error? Ayúdanos a mejorar
-        DvorakType enviando tus comentarios anónimos directamente al
-        desarrollador.
+        Cuéntanos qué falla o qué te gustaría ver. No pedimos tu nombre ni tu
+        correo.
       </p>
     </div>
 
@@ -52,10 +51,9 @@
       {#if form && "success" in form}
         <div class="text-center py-8">
           <div class="mb-4"><IconTile Icon={CircleCheck} tone="success" /></div>
-          <h2 class="text-2xl font-black mb-2">¡Mensaje Recibido!</h2>
+          <h2 class="text-2xl font-black mb-2">Mensaje recibido</h2>
           <p class="text-surface-dark/70 font-medium">
-            Muchísimas gracias por tomarte el tiempo de compartir tus ideas.
-            Esto ayuda enormemente a mejorar la aplicación.
+            Gracias. Leeremos tu mensaje.
           </p>
         </div>
       {:else}
@@ -72,18 +70,18 @@
             };
           })}
         >
-          <ChoiceGroup legend="Tipo de Mensaje" name="type" options={KINDS} />
+          <ChoiceGroup legend="Tipo de mensaje" name="type" options={KINDS} />
 
           <div class="flex flex-col gap-2">
             <label for="message" class="font-bold text-surface-dark">
-              Tu Mensaje
+              Tu mensaje
             </label>
             <textarea
               name="message"
               id="message"
               rows={5}
               class="bg-surface border-2 border-border p-3 rounded-brutal-sm font-medium placeholder:text-surface-dark/70 resize-y min-h-[120px]"
-              placeholder="Describe tu idea, problema o comentario con el mayor detalle posible..."
+              placeholder="Describe tu idea, o qué falló y en qué página"
               maxlength={2000}
               required
               aria-describedby={error ? "message-error" : undefined}></textarea>
@@ -108,7 +106,7 @@
           </div>
 
           <Button type="submit" class="w-full" disabled={isSending}>
-            {isSending ? "Enviando..." : "Enviar Mensaje"}
+            {isSending ? "Enviando…" : "Enviar mensaje"}
             {#if !isSending}<Send class="w-5 h-5" aria-hidden="true" />{/if}
           </Button>
         </form>

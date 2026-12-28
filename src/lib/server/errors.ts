@@ -10,8 +10,8 @@ export const appError = makeAppErrors({
     status: 503,
     message: "No se pudo guardar la distribución de teclado.",
   },
-  LESSON_LOCKED: { status: 403, message: "Lesson is locked" },
-  EXERCISE_NOT_FOUND: { status: 400, message: "Unknown lesson or exercise" },
+  LESSON_LOCKED: { status: 403, message: "Esta lección está bloqueada." },
+  EXERCISE_NOT_FOUND: { status: 400, message: "Este ejercicio no existe." },
   RESULT_NOT_SAVED: {
     status: 503,
     message:
@@ -23,7 +23,8 @@ export const appError = makeAppErrors({
   },
   FEEDBACK_NOT_SAVED: {
     status: 503,
-    message: "Hubo un error al enviar tu sugerencia.",
+    message:
+      "No pudimos guardar tu mensaje. Inténtalo de nuevo en unos minutos.",
   },
 });
 

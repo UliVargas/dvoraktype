@@ -37,8 +37,10 @@
   --shadow-color: #1a1a1a;
 
   --state-success: oklch(72% 0.18 155);
-  --state-error: oklch(62% 0.22 25);
+  --state-error: oklch(56% 0.22 25);
   --state-correct: oklch(85% 0.12 155);
+  /* Green as text: --state-success only reaches 2.3:1 on white */
+  --typed-correct: oklch(50% 0.14 155);
   --state-warning: oklch(80% 0.16 80);
 
   --finger-left-pinky: oklch(75% 0.15 0);
@@ -64,8 +66,9 @@
   --shadow-color: #e4e4e7;
 
   --state-success: oklch(65% 0.2 155);
-  --state-error: oklch(60% 0.22 25);
+  --state-error: oklch(56% 0.22 25);
   --state-correct: oklch(65% 0.18 155);
+  --typed-correct: var(--state-success);
   --state-warning: oklch(75% 0.18 80);
 
   --finger-left-pinky: oklch(65% 0.2 0);
@@ -98,6 +101,7 @@
   --color-state-success: var(--state-success);
   --color-state-error: var(--state-error);
   --color-state-correct: var(--state-correct);
+  --color-typed-correct: var(--typed-correct);
   --color-state-warning: var(--state-warning);
 
   --radius-brutal: 8px;
@@ -153,18 +157,6 @@ body {
   }
 }
 
-@keyframes key-press {
-  0% {
-    transform: translate(0, 0);
-  }
-  50% {
-    transform: translate(2px, 2px);
-  }
-  100% {
-    transform: translate(0, 0);
-  }
-}
-
 @keyframes slide-up {
   from {
     opacity: 0;
@@ -204,10 +196,6 @@ body {
   animation: cursor-blink 1s step-end infinite;
 }
 
-.animate-key-press {
-  animation: key-press 0.15s ease-out;
-}
-
 .animate-slide-up {
   animation: slide-up 0.3s ease-out;
 }
@@ -218,6 +206,17 @@ body {
 
 .animate-shake {
   animation: shake 0.3s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cursor-blink,
+  .animate-shake {
+    animation: none;
+  }
+
+  .animate-slide-up {
+    animation-name: fade-in;
+  }
 }
 
 @layer base {

@@ -52,7 +52,7 @@ test("the chosen theme survives a reload", async ({ page }) => {
       .evaluate((html) => getComputedStyle(html).backgroundColor);
   const light = await background();
 
-  await page.getByRole("button", { name: "Alternar Tema" }).click();
+  await page.getByRole("button", { name: "Cambiar tema" }).click();
   await expect.poll(background).not.toBe(light);
   const dark = await background();
 
@@ -62,24 +62,24 @@ test("the chosen theme survives a reload", async ({ page }) => {
 
 test("feedback is accepted", async ({ page }) => {
   await page.goto("/sugerencias/");
-  const kinds = page.getByRole("group", { name: "Tipo de Mensaje" });
+  const kinds = page.getByRole("group", { name: "Tipo de mensaje" });
   await expect(
     kinds.getByRole("radio", { name: "Sugerencia o idea" }),
   ).toBeChecked();
   await kinds.getByText("Reporte de error").click();
-  await page.getByLabel("Tu Mensaje").fill("Mensaje de prueba automática.");
+  await page.getByLabel("Tu mensaje").fill("Mensaje de prueba automática.");
   const request = page.waitForRequest((sent) => sent.method() === "POST");
-  await page.getByRole("button", { name: "Enviar Mensaje" }).click();
+  await page.getByRole("button", { name: "Enviar mensaje" }).click();
   expect((await request).postData()).toContain("bug");
   await expect(
-    page.getByRole("heading", { name: "¡Mensaje Recibido!" }),
+    page.getByRole("heading", { name: "Mensaje recibido" }),
   ).toBeVisible();
 });
 
 test("feedback that is too short explains why", async ({ page }) => {
   await page.goto("/sugerencias/");
-  await page.getByLabel("Tu Mensaje").fill("Corto");
-  await page.getByRole("button", { name: "Enviar Mensaje" }).click();
+  await page.getByLabel("Tu mensaje").fill("Corto");
+  await page.getByRole("button", { name: "Enviar mensaje" }).click();
   await expect(
     page.getByText("El mensaje debe tener al menos 10 caracteres."),
   ).toBeVisible();
@@ -122,7 +122,7 @@ test("a missing page keeps the chosen layout", async ({ page }) => {
   await expect(page).toHaveTitle("Página no encontrada | DvorakType");
   await page.getByRole("link", { name: "Ir a las lecciones" }).click();
   await expect(
-    page.getByRole("heading", { name: "Ruta de Aprendizaje" }),
+    page.getByRole("heading", { name: "Ruta de aprendizaje" }),
   ).toBeVisible();
   await expect(menu).toContainText("US Int");
 });
@@ -132,14 +132,14 @@ test("feedback that could not be sent keeps its text", async ({
   context,
 }) => {
   await openReady(page, "/sugerencias/");
-  const message = page.getByLabel("Tu Mensaje");
+  const message = page.getByLabel("Tu mensaje");
   await message.fill("Un mensaje que no quiero perder");
   await context.setOffline(true);
-  await page.getByRole("button", { name: "Enviar Mensaje" }).click();
+  await page.getByRole("button", { name: "Enviar mensaje" }).click();
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(message).toHaveValue("Un mensaje que no quiero perder");
 
   await context.setOffline(false);
-  await page.getByRole("button", { name: "Enviar Mensaje" }).click();
-  await expect(page.getByText("¡Mensaje Recibido!")).toBeVisible();
+  await page.getByRole("button", { name: "Enviar mensaje" }).click();
+  await expect(page.getByText("Mensaje recibido")).toBeVisible();
 });

@@ -80,7 +80,7 @@
   </div>
 
   <div
-    class="mt-3 sm:mt-4 flex flex-wrap justify-center gap-x-2.5 gap-y-1.5 sm:gap-4 text-[11px] sm:text-xs font-mono font-bold uppercase text-surface-dark/70"
+    class="mt-3 sm:mt-4 flex flex-wrap justify-center gap-x-2.5 gap-y-1.5 sm:gap-4 text-xs font-mono font-bold uppercase text-surface-dark/70"
   >
     {#each HANDS as fingers, hand (hand)}
       {#if hand > 0}<span class="hidden sm:block w-4"></span>{/if}

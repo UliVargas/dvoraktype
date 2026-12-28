@@ -86,9 +86,9 @@ test("free practice loads another phrase when one is finished", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Práctica Libre" }).click();
+  await page.getByRole("link", { name: "Práctica libre" }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Práctica Libre" }),
+    page.getByRole("heading", { level: 1, name: "Práctica libre" }),
   ).toBeVisible();
 
   const saved = page.waitForResponse(

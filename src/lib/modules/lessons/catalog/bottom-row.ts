@@ -7,7 +7,7 @@ export const bottomRowLessons: readonly Lesson[] = [
     title: "Fila inferior — Izquierda",
     description:
       "Baja a la fila inferior con la mano izquierda. Las teclas q, j, k y x " +
-      "son menos frecuentes pero esenciales para vocabulario completo.",
+      "son menos frecuentes, pero las necesitas para palabras como «queja».",
     keys: ["-", "q", "j", "k", "x"],
     layoutOverrides: {
       "us-dvorak-intl": { keys: [";", "q", "j", "k", "x"] },

@@ -52,7 +52,7 @@
   {#if isLocked}
     <Lock class="absolute top-3 right-3 w-5 h-5" aria-label="Bloqueada" />
   {:else if status === "in-progress"}
-    {@render badge("En Progreso", "bg-state-warning")}
+    {@render badge("En progreso", "bg-state-warning")}
   {:else if status === "completed"}
     {@render badge("Completado", "bg-state-success")}
   {/if}

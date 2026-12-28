@@ -35,7 +35,7 @@
 
   const start = $derived.by(() => {
     const next = whereToStart(data.progress);
-    if (!next) return { href: "/practica/", label: "Ir a Práctica Libre" };
+    if (!next) return { href: "/practica/", label: "Ir a Práctica libre" };
     return {
       href: `/leccion/${next.lessonId}/`,
       label: `${next.isNew ? "Empezar" : "Continuar"} la lección ${lessonNumber(next.lessonId)}`,
@@ -59,9 +59,9 @@
     <p
       class="text-sm md:text-base text-surface-dark/80 mb-6 max-w-3xl text-center font-medium"
     >
-      Domina el teclado más ergonómico del mundo. Elige arriba la misma
-      distribución que tienes configurada en tu sistema ({layoutNames}) para que
-      el teclado en pantalla y las lecciones muestren tus teclas.
+      Aprende a escribir en Dvorak con lecciones cortas en español. Elige arriba
+      la distribución que tienes configurada en tu sistema ({layoutNames}): el
+      teclado en pantalla y las lecciones mostrarán tus teclas.
     </p>
     <div class="mb-6"><Button href={start.href}>{start.label}</Button></div>
 
@@ -80,7 +80,7 @@
     >
       <h2 class="text-2xl font-black flex items-center gap-3">
         <span class="w-3 h-8 bg-primary inline-block brutal-border"></span>
-        Ruta de Aprendizaje
+        Ruta de aprendizaje
       </h2>
 
       <div class="w-full md:w-1/2 lg:w-1/3">

@@ -128,7 +128,7 @@ describe("TypingArea input handling", () => {
 describe("TypingArea accessibility", () => {
   it("exposes the text to type to screen readers", () => {
     const { container, input } = setup("ab");
-    const id = input.getAttribute("aria-describedby");
+    const id = input.getAttribute("aria-describedby")!.split(" ")[0];
     expect(container.querySelector(`[id="${id}"]`)?.textContent?.trim()).toBe(
       "Texto a escribir: ab",
     );

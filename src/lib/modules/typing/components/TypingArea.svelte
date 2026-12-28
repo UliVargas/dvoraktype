@@ -12,10 +12,12 @@
 
   const id = $props.id();
   const textId = `${id}-text`;
+  const hintId = `${id}-hint`;
 
   let input: HTMLInputElement;
   let isComposing = false;
   let isFirstSession = true;
+  let isHintVisible = $state(false);
 
   export function focus() {
     input.focus();
@@ -53,6 +55,17 @@
     consumeInput();
   }
 
+  // Tab is next to typing keys, so a stray one must not interrupt. Escape is the
+  // way out: the next Tab goes on from here.
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key === "Tab") {
+      event.preventDefault();
+      isHintVisible = true;
+    } else if (event.key === "Escape" && !event.isComposing) {
+      input.blur();
+    }
+  }
+
   // Screen reader announcements: the current error, or completion
   const announcement = $derived.by(() => {
     const { isFinished, charStates, currentIndex, targetChars, errorChars } =
@@ -81,10 +94,9 @@
     autocapitalize="off"
     spellcheck={false}
     aria-label="Área de escritura"
-    aria-describedby={textId}
-    onkeydown={(event) => {
-      if (event.key === "Tab") event.preventDefault();
-    }}
+    aria-describedby="{textId} {hintId}"
+    onkeydown={onKeyDown}
+    onblur={() => (isHintVisible = false)}
     oncompositionstart={() => (isComposing = true)}
     oncompositionend={onCompositionEnd}
     oninput={onInput}
@@ -93,6 +105,15 @@
   <!-- The visual characters are aria-hidden; this is what screen readers read -->
   <p id={textId} class="sr-only">
     Texto a escribir: {session.targetChars.join("")}
+  </p>
+
+  <p
+    id={hintId}
+    class={isHintVisible
+      ? "absolute right-3 bottom-1 font-sans text-xs font-bold tracking-normal text-surface-dark/70"
+      : "sr-only"}
+  >
+    Pulsa Esc para salir del área de escritura.
   </p>
 
   <p role="status" aria-live="polite" class="sr-only">{announcement}</p>

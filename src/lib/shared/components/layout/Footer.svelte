@@ -7,13 +7,13 @@
     class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row justify-between items-center text-sm text-surface-dark/70 font-medium gap-4"
   >
     <p>
-      <span class="font-bold text-surface-dark">DvorakType</span> — Domina el teclado
-      Dvorak en español
+      <span class="font-bold text-surface-dark">DvorakType</span>: aprende a
+      escribir en Dvorak en español
     </p>
     <div
       class="flex flex-wrap gap-4 items-center justify-center md:justify-end"
     >
-      <a href="/sugerencias/" class="brutal-link"> Buzón de Sugerencias </a>
+      <a href="/sugerencias/" class="brutal-link"> Buzón de sugerencias </a>
       <span>
         Hecho con
         <Heart

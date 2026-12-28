@@ -11,7 +11,7 @@
 
   const STATE_CLASS: Record<CharState, string> = {
     pending: "text-surface-dark/66",
-    correct: "text-state-success font-semibold",
+    correct: "text-typed-correct font-semibold",
     // Errors are also underlined so they don't rely on color alone
     error: "text-white bg-state-error underline decoration-wavy decoration-2",
   };

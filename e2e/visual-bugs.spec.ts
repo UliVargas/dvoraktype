@@ -49,11 +49,11 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.goto("/");
 
     const card = page.getByRole("link", { name: INTRO });
-    await expect(card).toContainText("En Progreso");
+    await expect(card).toContainText("En progreso");
     for (const text of [
       card.getByRole("heading", { name: INTRO }),
       card.getByText("Las vocales van en la mano izquierda"),
-      card.getByText("En Progreso"),
+      card.getByText("En progreso"),
     ]) {
       expect(await contrast(text)).toBeGreaterThanOrEqual(4.5);
     }
@@ -225,7 +225,7 @@ test("the navigation stays in view while the page scrolls", async ({
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(500);
   const header = page.getByRole("banner");
   expect((await header.boundingBox())!.y).toBe(0);
-  await header.getByRole("link", { name: "Práctica Libre" }).click();
+  await header.getByRole("link", { name: "Práctica libre" }).click();
   await expect(page).toHaveURL(/\/practica\/$/);
 });
 
@@ -287,7 +287,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 test("small controls look and respond alike", async ({ page }) => {
   await openReady(page, "/practica/");
   const styles = await Promise.all(
-    ["Dvorak Español", "Alternar Tema", "Ocultar teclado"].map((name) =>
+    ["Dvorak Español", "Cambiar tema", "Ocultar teclado"].map((name) =>
       page.getByRole("button", { name }).evaluate((element) => {
         const { borderWidth, borderRadius, boxShadow, transition } =
           getComputedStyle(element);
@@ -297,4 +297,68 @@ test("small controls look and respond alike", async ({ page }) => {
   );
   expect(styles[1]).toEqual(styles[0]);
   expect(styles[2]).toEqual(styles[0]);
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`typed text is readable in the ${colorScheme} theme`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await openReady(page, "/leccion/leccion-00/");
+    await typeText(page, (await targetText(page))[0] + "9");
+    // Halfway through its fade, a colour can pass by chance
+    await page.evaluate(() =>
+      document.getAnimations().forEach((animation) => {
+        if (animation instanceof CSSTransition) animation.finish();
+      }),
+    );
+    for (const state of ["correct", "error"]) {
+      const char = page.locator(`[data-char-state="${state}"]`);
+      expect(await contrast(char)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+}
+
+test("Escape lets keyboard users leave the typing area", async ({ page }) => {
+  await openReady(page, "/practica/");
+  const input = page.getByRole("textbox", { name: "Área de escritura" });
+  const hint = page.getByText("Pulsa Esc para salir", { exact: false });
+  await expect(input).toBeFocused();
+  await expect(input).toHaveAccessibleDescription(/Pulsa Esc para salir/);
+
+  // A stray Tab doesn't interrupt the typing, but says how to leave
+  await page.keyboard.press("Tab");
+  await expect(input).toBeFocused();
+  await expect(hint).toBeInViewport();
+
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "Ocultar teclado" }),
+  ).toBeFocused();
+});
+
+test("nothing keeps moving when the system asks for less motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openReady(page, "/practica/");
+  expect(
+    await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations === Infinity)
+        .map((a) => (a as CSSAnimation).animationName),
+    ),
+  ).toEqual([]);
+});
+
+test("the header is easy to tap on a phone", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto("/");
+  const heights = await page
+    .getByRole("banner")
+    .locator("nav a, button")
+    .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().height));
+  expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
 });

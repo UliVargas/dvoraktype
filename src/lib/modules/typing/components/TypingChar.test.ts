@@ -13,7 +13,7 @@ function renderChar(char: string, state: CharState, isCurrent = false) {
 describe("TypingChar", () => {
   it.each([
     ["pending", ["text-surface-dark/66"]],
-    ["correct", ["text-state-success", "font-semibold"]],
+    ["correct", ["text-typed-correct", "font-semibold"]],
     ["error", ["text-white", "bg-state-error"]],
   ] as const)("marks %s characters", (state, classes) => {
     const { span } = renderChar("a", state);

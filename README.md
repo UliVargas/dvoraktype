@@ -13,11 +13,11 @@
   - `Dvorak Español (XKB)`: Basado en la distribución de Linux. Esta variante se utiliza como estándar actual, ¡pero próximamente se añadirán las variantes exactas nativas de Windows y macOS!
   - `Dvorak US Internacional`: Para quienes usan el layout americano pero necesitan tipear en español usando teclas muertas.
   - `Dvorak Latinoamérica (XKB)`: La variante latinoamericana de Linux. Las letras son las mismas que en el Dvorak español; cambia la puntuación: `¿` y `¡` junto al 0, y los acentos (`´`) y la diéresis (`¨`) como teclas muertas a la derecha de la L.
-- **Lecciones Progresivas**: Ejercicios generados con palabras reales en español.
+- **Lecciones progresivas**: Ejercicios generados con palabras reales en español.
 - **Teclado en pantalla**: marca la siguiente tecla con el color de su dedo, y el Shift de la mano contraria cuando hace falta. Se puede ocultar.
-- **Práctica Libre**: más de 160 frases de libros, películas y refranes, que no se repiten hasta haberlas visto todas.
-- **Buzón de Sugerencias**: Un sistema anónimo para recibir feedback de la comunidad directamente a la base de datos.
-- **Sincronización de Progreso**: Persistencia del aprendizaje vinculada a sesiones anónimas mediante cookies seguras.
+- **Práctica libre**: más de 160 frases de libros, películas y refranes, que no se repiten hasta haberlas visto todas.
+- **Buzón de sugerencias**: recibe mensajes sin pedir nombre ni correo y los guarda en la base de datos.
+- **Sincronización de progreso**: Persistencia del aprendizaje vinculada a sesiones anónimas mediante cookies seguras.
 
 ## 🛠️ Tecnologías Utilizadas
 
@@ -121,7 +121,7 @@ pnpm exec playwright install chromium   # solo la primera vez
 4. Haz *push* a tu rama (`git push origin feature/nueva-leccion`).
 5. Abre un **Pull Request**.
 
-Si no sabes cómo programar la solución pero tienes una idea genial, siéntete libre de usar el **Buzón de Sugerencias** integrado en la web.
+Si no sabes cómo programar la solución pero tienes una idea genial, siéntete libre de usar el **Buzón de sugerencias** integrado en la web.
 
 ## 📄 Licencia
 

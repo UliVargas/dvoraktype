@@ -49,12 +49,11 @@
 </script>
 
 <div class="w-full animate-fade-in">
-  <PageTitle title="Práctica Libre" />
+  <PageTitle title="Práctica libre" />
 
-  <Disclosure summary="Modo Continuo: escribe a tu propio ritmo.">
-    Al terminar una frase, cargaremos la siguiente automáticamente para que no
-    rompas tu flujo. Tus estadísticas se muestran en tiempo real y se guardan al
-    terminar cada frase.
+  <Disclosure summary="Modo continuo: escribe a tu ritmo.">
+    Al terminar una frase aparece la siguiente. Tus estadísticas se actualizan
+    mientras escribes y se guardan al final de cada frase.
   </Disclosure>
 
   <TypingArea
@@ -63,7 +62,7 @@
     onType={(typed) => engine.type(typed)}
   />
   <p
-    class="mt-3 mb-4 text-right text-surface-dark/70 font-medium italic text-sm"
+    class="mt-2 mb-4 text-right text-surface-dark/70 font-medium italic text-sm"
   >
     — {quote.source}
   </p>

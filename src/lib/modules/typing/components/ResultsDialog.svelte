@@ -69,8 +69,8 @@
         </h2>
         <p class="font-medium text-surface-dark/70">
           {passed
-            ? "Has superado los requisitos de este ejercicio."
-            : "Sigue practicando para alcanzar la velocidad y precisión requerida."}
+            ? "Alcanzaste la meta de velocidad y precisión."
+            : "Aún no alcanzas la meta de velocidad y precisión."}
         </p>
       </div>
 
