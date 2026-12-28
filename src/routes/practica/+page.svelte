@@ -4,7 +4,7 @@
   import { getLayoutPreference } from "#lib/modules/keyboard/client/layout-preference.svelte.ts";
   import KeyboardPanel from "#lib/modules/keyboard/components/KeyboardPanel.svelte";
   import { getLayoutDefinition } from "#lib/modules/keyboard/layout-registry.ts";
-  import { getRandomQuote } from "#lib/modules/practice/quotes.ts";
+  import { makeQuoteDeck } from "#lib/modules/practice/quote-deck.ts";
   import { saveResult } from "#lib/modules/typing/client/save-result.ts";
   import { TypingEngine } from "#lib/modules/typing/client/typing-engine.svelte.ts";
   import StatsBar from "#lib/modules/typing/components/StatsBar.svelte";
@@ -20,8 +20,8 @@
   const keyboard = getKeyboardVisibility();
   const { layout } = $derived(getLayoutDefinition(preference.variant));
 
-  // Replaced as a whole, so the same phrase twice in a row also starts afresh
   let quote = $state.raw(untrack(() => data.firstQuote));
+  const nextQuote = makeQuoteDeck(untrack(() => data.firstQuote));
   const engine = $derived(new TypingEngine(quote.text, finish));
 
   let typingArea = $state<TypingArea>();
@@ -33,7 +33,7 @@
   async function finish(stats: TypingStats) {
     lastStats = stats;
     saveError = undefined;
-    quote = { ...getRandomQuote("es") };
+    quote = nextQuote();
 
     const current = saveResult("/api/practice/results", {
       wpm: stats.wpm,

@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import legacyKeyCodes from "./__fixtures__/legacy-key-codes.json";
 import { lessons } from "../lessons/lesson-catalog";
-import { quotesEs } from "../practice/quotes";
-import { commonWordsEn, commonWordsEs } from "../practice/words";
+import { quotes } from "../practice/quote-deck";
 import {
   DEFAULT_LAYOUT,
   LAYOUT_VARIANT_IDS,
@@ -160,14 +159,12 @@ describe("Latin American Dvorak (XKB latam dvorak)", () => {
 });
 
 describe("every practice character is typeable", () => {
-  // Everything the app asks people to type: lessons, free-practice quotes and word lists
+  // Everything the app asks people to type: lessons and free-practice quotes
   const practiceChars = [
     ...new Set(
       [
         ...lessons.flatMap((l) => l.exercises.map((e) => e.content)),
-        ...quotesEs.map((q) => q.text),
-        ...commonWordsEs,
-        ...commonWordsEn,
+        ...quotes.map((q) => q.text),
       ].flatMap((text) => [...text]),
     ),
   ];
