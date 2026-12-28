@@ -153,6 +153,8 @@
    Base Styles
    ======================================== */
 html {
+  /* Lo que recibe el foco o un ancla no queda debajo de la navegación fija */
+  scroll-padding-top: 7.5rem;
   font-family: var(--font-sans);
   background-color: var(--color-surface);
   color: var(--color-surface-dark);
@@ -247,6 +249,13 @@ body {
 
 .animate-shake {
   animation: shake 0.3s ease-out;
+}
+
+/* Los iconos llevan el mismo peso que los bordes de 2px que los rodean */
+@layer base {
+  .lucide {
+    stroke-width: 2.5;
+  }
 }
 
 /* ========================================

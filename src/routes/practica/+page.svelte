@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Quote from "@lucide/svelte/icons/quote";
   import { untrack } from "svelte";
   import { getKeyboardVisibility } from "#lib/modules/keyboard/client/keyboard-visibility.svelte.ts";
   import { getLayoutPreference } from "#lib/modules/keyboard/client/layout-preference.svelte.ts";
@@ -70,10 +69,9 @@
     onType={(typed) => engine.type(typed)}
   />
   <p
-    class="mt-3 mb-4 text-right text-surface-dark/70 font-medium italic flex items-center justify-end gap-2 text-sm"
+    class="mt-3 mb-4 text-right text-surface-dark/70 font-medium italic text-sm"
   >
-    <Quote class="w-4 h-4 shrink-0 opacity-50" aria-hidden="true" />
-    {quote.source}
+    — {quote.source}
   </p>
 
   <StatsBar stats={engine.stats ?? lastStats} />

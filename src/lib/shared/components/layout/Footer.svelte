@@ -1,3 +1,7 @@
+<script lang="ts">
+  import Heart from "@lucide/svelte/icons/heart";
+</script>
+
 <footer class="border-t-2 border-border bg-surface-card py-6 mt-8">
   <div
     class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row justify-between items-center text-sm text-surface-dark/60 font-medium gap-4"
@@ -16,7 +20,13 @@
         Buzón de Sugerencias
       </a>
       <span>
-        Hecho con ❤️ por
+        Hecho con
+        <Heart
+          class="inline w-4 h-4 -mt-0.5 fill-state-error text-surface-dark"
+          aria-hidden="true"
+        />
+        <span class="sr-only">cariño</span>
+        por
         <a
           href="https://github.com/ulivargas"
           target="_blank"

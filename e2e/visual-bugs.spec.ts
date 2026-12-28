@@ -215,3 +215,25 @@ test("the menu keeps the page margins on a 320 px phone", async ({ page }) => {
     await menu.evaluate((nav) => nav.scrollWidth - nav.clientWidth),
   ).toBeLessThanOrEqual(0);
 });
+
+test("the navigation stays in view while the page scrolls", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => scrollTo(0, 900));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(500);
+  const header = page.getByRole("banner");
+  expect((await header.boundingBox())!.y).toBe(0);
+  await header.getByRole("link", { name: "Práctica Libre" }).click();
+  await expect(page).toHaveURL(/\/practica\/$/);
+});
+
+test("the results dialog covers the fixed navigation", async ({ page }) => {
+  await openLesson(page, INTRO);
+  await passExercise(page);
+  const isCovered = await page.evaluate(() => {
+    const top = document.elementFromPoint(innerWidth / 2, 10);
+    return !top?.closest("header");
+  });
+  expect(isCovered).toBe(true);
+});

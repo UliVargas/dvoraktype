@@ -29,8 +29,11 @@
   ]);
 </script>
 
-<!-- On a phone: logo and controls in the first row, the links in the second -->
-<header class="border-b-2 border-border bg-surface-card">
+<!-- On a phone: logo and controls in the first row, the links in the second.
+     A phone on its side is too short to give up the rows a fixed bar takes. -->
+<header
+  class="sticky top-0 z-40 [@media(max-height:480px)]:static border-b-2 border-border bg-surface-card"
+>
   <div
     class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 sm:py-4 flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-4 sm:gap-y-4"
   >
@@ -58,7 +61,7 @@
 
     <nav
       aria-label="Principal"
-      class="order-last w-full flex items-center justify-between sm:order-none sm:w-auto sm:gap-4"
+      class="order-last w-full flex items-center justify-between sm:order-0 sm:w-auto sm:gap-4"
     >
       {#each links as { href, label, isCurrent } (href)}
         <a

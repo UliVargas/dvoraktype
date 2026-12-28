@@ -1,6 +1,6 @@
 <script lang="ts">
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
-  import RefreshCw from "@lucide/svelte/icons/refresh-cw";
+  import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
   import Trophy from "@lucide/svelte/icons/trophy";
   import Alert from "../../../shared/components/ui/Alert.svelte";
   import Button from "../../../shared/components/ui/Button.svelte";
@@ -69,7 +69,7 @@
           {#if passed}
             <Trophy class="w-8 h-8" />
           {:else}
-            <RefreshCw class="w-8 h-8" />
+            <RotateCcw class="w-8 h-8" />
           {/if}
         </div>
         <h2 id={titleId} class="text-3xl font-black mb-2">
@@ -94,12 +94,12 @@
           class="flex-1"
           onclick={onRetry}
         >
-          <RefreshCw class="w-5 h-5" aria-hidden="true" /> Reintentar
+          <RotateCcw class="w-5 h-5" aria-hidden="true" /> Reintentar
         </Button>
         {#if passed}
           <Button class="flex-1 border-4" onclick={onNext}>
             <span class="font-black">{nextLabel}</span>
-            <ArrowRight class="w-6 h-6 stroke-3" aria-hidden="true" />
+            <ArrowRight class="w-5 h-5" aria-hidden="true" />
           </Button>
         {/if}
       </div>
