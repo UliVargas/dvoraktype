@@ -1,8 +1,6 @@
 # Build
-/dist
-/lib
-/lib-types
-/server
+/build
+/.svelte-kit
 
 # Development
 node_modules

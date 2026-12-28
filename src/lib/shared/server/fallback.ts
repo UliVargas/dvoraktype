@@ -1,10 +1,8 @@
 /**
  * Runs `work`; if it fails, logs the error and returns `fallback`.
  *
- * Route loaders use it for database reads: after an action, Qwik City reruns
- * the page's loaders in the same response, and a loader that throws turns
- * that response into an HTML 500, which the client handles by navigating
- * away. Degrading lets the action's own error reach the page instead.
+ * Page loads use it for database reads: with the database down, the site still
+ * opens and lets people practise instead of answering an error page.
  */
 export async function withFallback<T>(
   work: () => Promise<T>,

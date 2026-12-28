@@ -1,12 +1,13 @@
-import { qwikVite } from "@builder.io/qwik/optimizer";
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { svelteTesting } from "@testing-library/svelte/vite";
 import { defineConfig } from "vitest/config";
 
-// Standalone config: only the Qwik optimizer (needed to compile component$ for
-// component tests), without the app's qwikCity/tailwind/tsconfig plugins.
+// Standalone config: only the Svelte compiler, without the app's SvelteKit and
+// Tailwind plugins. Component tests opt into jsdom with a comment.
 export default defineConfig({
-  plugins: [qwikVite()],
+  plugins: [svelte(), svelteTesting()],
   test: {
     environment: "node",
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.ts"],
   },
 });

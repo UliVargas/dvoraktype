@@ -8,15 +8,14 @@ import {
   sessionCookieOptions,
 } from "./visitors.session";
 
-// Minimal stand-in for Qwik City's Cookie API
+// Minimal stand-in for SvelteKit's cookies
 function fakeCookie(initial?: string) {
   const store = new Map<string, string>();
   if (initial !== undefined) store.set(SESSION_COOKIE, initial);
   const sets: { name: string; value: string; options: unknown }[] = [];
   return {
     sets,
-    get: (name: string) =>
-      store.has(name) ? { value: store.get(name)! } : null,
+    get: (name: string) => store.get(name),
     set: (name: string, value: string, options: unknown) => {
       store.set(name, value);
       sets.push({ name, value, options });
@@ -47,7 +46,7 @@ describe("sessionCookieOptions", () => {
   it("is httpOnly, lax, site-wide and long-lived", () => {
     expect(sessionCookieOptions(false)).toEqual({
       path: "/",
-      maxAge: [365, "days"],
+      maxAge: 31_536_000,
       httpOnly: true,
       sameSite: "lax",
       secure: false,
@@ -99,21 +98,17 @@ describe("ensureSessionId", () => {
 });
 
 describe("ensureRequestSessionId", () => {
-  it("issues a single session per request even when several loaders ask for one", () => {
-    // Layout and page loaders run in parallel on a first visit without a cookie
-    const cookie = fakeCookie();
-    const event = { cookie, sharedMap: new Map<string, unknown>() };
-    const fromLayout = ensureRequestSessionId(event);
-    const fromPage = ensureRequestSessionId(event);
+  it("issues a single session per request even when several loads ask for one", () => {
+    // Layout and page loads run in parallel on a first visit without a cookie
+    const event = { cookies: fakeCookie(), locals: {} };
+    const fromLayout = ensureRequestSessionId(event, true);
+    const fromPage = ensureRequestSessionId(event, true);
     expect(fromPage).toBe(fromLayout);
-    expect(cookie.sets).toHaveLength(1);
+    expect(event.cookies.sets).toHaveLength(1);
   });
 
   it("keeps an existing valid session", () => {
-    const event = {
-      cookie: fakeCookie(validId),
-      sharedMap: new Map<string, unknown>(),
-    };
-    expect(ensureRequestSessionId(event)).toBe(validId);
+    const event = { cookies: fakeCookie(validId), locals: {} };
+    expect(ensureRequestSessionId(event, true)).toBe(validId);
   });
 });

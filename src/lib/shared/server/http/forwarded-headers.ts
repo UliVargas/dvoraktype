@@ -1,23 +1,5 @@
 // What the proxy in front of the app says about the original request
 
-const firstValue = (header: string | undefined) =>
-  header?.split(",")[0].trim() || undefined;
-
-/**
- * Public origin used by Qwik City's CSRF check. Behind Railway's proxy the
- * socket is plain http, so the origin comes from the forwarded headers unless
- * ORIGIN pins it explicitly.
- */
-export function resolveOrigin(
-  header: (name: string) => string | undefined,
-  explicitOrigin: string | undefined,
-): string {
-  if (explicitOrigin) return explicitOrigin;
-  const protocol = firstValue(header("x-forwarded-proto")) ?? "http";
-  const host = firstValue(header("x-forwarded-host")) ?? header("host");
-  return `${protocol}://${host}`;
-}
-
 /**
  * TRUSTED_PROXY_HOPS as a non-negative integer. Anything else falls back to 1
  * (Railway's edge) with a warning: silently using 0 would rate-limit every

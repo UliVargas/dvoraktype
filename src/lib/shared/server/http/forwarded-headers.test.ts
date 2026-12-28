@@ -1,53 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  clientIp,
-  parseTrustedProxyHops,
-  resolveOrigin,
-} from "./forwarded-headers";
-
-describe("resolveOrigin", () => {
-  const headers = (h: Record<string, string>) => (name: string) => h[name];
-
-  it("prefers an explicit ORIGIN", () => {
-    expect(
-      resolveOrigin(
-        headers({ "x-forwarded-host": "evil.example" }),
-        "https://dvoraktype.com",
-      ),
-    ).toBe("https://dvoraktype.com");
-  });
-
-  it("derives the public origin from the proxy headers", () => {
-    expect(
-      resolveOrigin(
-        headers({
-          "x-forwarded-proto": "https",
-          "x-forwarded-host": "app.up.railway.app",
-          host: "10.0.0.5:3000",
-        }),
-        undefined,
-      ),
-    ).toBe("https://app.up.railway.app");
-  });
-
-  it("falls back to the Host header over http without a proxy", () => {
-    expect(resolveOrigin(headers({ host: "localhost:3000" }), undefined)).toBe(
-      "http://localhost:3000",
-    );
-  });
-
-  it("uses the first value of comma-separated proxy headers", () => {
-    expect(
-      resolveOrigin(
-        headers({
-          "x-forwarded-proto": "https, http",
-          "x-forwarded-host": "a.example, b.example",
-        }),
-        undefined,
-      ),
-    ).toBe("https://a.example");
-  });
-});
+import { clientIp, parseTrustedProxyHops } from "./forwarded-headers";
 
 describe("parseTrustedProxyHops", () => {
   it.each([

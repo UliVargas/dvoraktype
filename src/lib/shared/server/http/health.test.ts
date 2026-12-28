@@ -1,55 +1,27 @@
 import { describe, expect, it, vi } from "vitest";
-import { createHealthHandler } from "./health";
+import { isHealthy } from "./health";
 
-describe("createHealthHandler", () => {
-  function fakeRes() {
-    const res = {
-      statusCode: 200,
-      body: undefined as unknown,
-      status(c: number) {
-        res.statusCode = c;
-        return res;
-      },
-      json(b: unknown) {
-        res.body = b;
-        return res;
-      },
-    };
-    return res;
-  }
-
-  it("responds 200 when the database answers", async () => {
-    const res = fakeRes();
-    await createHealthHandler(async () => {})({} as never, res as never);
-    expect([res.statusCode, res.body]).toEqual([200, { status: "ok" }]);
+describe("isHealthy", () => {
+  it("is true when the database answers", async () => {
+    expect(await isHealthy(async () => {})).toBe(true);
   });
 
-  it("responds 503 when the database doesn't answer in time", async () => {
+  it("is false when the database doesn't answer in time", async () => {
     vi.useFakeTimers();
     try {
-      const res = fakeRes();
-      const pending = createHealthHandler(() => new Promise(() => {}), {
+      const pending = isHealthy(() => new Promise(() => {}), {
         timeoutMs: 2000,
-      })({} as never, res as never);
+      });
       await vi.advanceTimersByTimeAsync(2000);
-      await pending;
-      expect([res.statusCode, res.body]).toEqual([
-        503,
-        { status: "unavailable" },
-      ]);
+      expect(await pending).toBe(false);
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it("responds 503 when the database doesn't", async () => {
-    const res = fakeRes();
-    await createHealthHandler(async () => {
-      throw new Error("down");
-    })({} as never, res as never);
-    expect([res.statusCode, res.body]).toEqual([
-      503,
-      { status: "unavailable" },
-    ]);
+  it("is false when the database refuses", async () => {
+    expect(await isHealthy(() => Promise.reject(new Error("down")))).toBe(
+      false,
+    );
   });
 });

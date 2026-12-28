@@ -12,7 +12,8 @@ const UUID_PATTERN =
 
 export interface SessionCookieOptions {
   path: string;
-  maxAge: [number, "days"];
+  /** Seconds */
+  maxAge: number;
   httpOnly: boolean;
   sameSite: "lax";
   secure: boolean;
@@ -20,7 +21,7 @@ export interface SessionCookieOptions {
 
 // The subset of the framework's cookie API this module needs
 interface CookieJar {
-  get(name: string): { value: string } | null;
+  get(name: string): string | undefined;
   set(name: string, value: string, options: SessionCookieOptions): void;
 }
 
@@ -28,21 +29,19 @@ export function isValidSessionId(value: string): boolean {
   return UUID_PATTERN.test(value);
 }
 
-export function sessionCookieOptions(
-  isProduction: boolean,
-): SessionCookieOptions {
+export function sessionCookieOptions(secure: boolean): SessionCookieOptions {
   return {
     path: "/",
-    maxAge: [365, "days"],
+    maxAge: 365 * 24 * 60 * 60,
     httpOnly: true,
     sameSite: "lax",
-    secure: isProduction,
+    secure,
   };
 }
 
 /** The current session id, or undefined when missing or malformed. */
-export function getSessionId(cookie: CookieJar): string | undefined {
-  const value = cookie.get(SESSION_COOKIE)?.value;
+export function getSessionId(cookies: CookieJar): string | undefined {
+  const value = cookies.get(SESSION_COOKIE);
   return value && isValidSessionId(value) ? value : undefined;
 }
 
@@ -50,30 +49,22 @@ export function getSessionId(cookie: CookieJar): string | undefined {
  * Returns the session id, issuing a new one when needed. The cookie is
  * always re-set so sessions created before the flags existed get them too.
  */
-export function ensureSessionId(
-  cookie: CookieJar,
-  isProduction = process.env.NODE_ENV === "production",
-): string {
-  const sessionId = getSessionId(cookie) ?? crypto.randomUUID();
-  cookie.set(SESSION_COOKIE, sessionId, sessionCookieOptions(isProduction));
+export function ensureSessionId(cookies: CookieJar, secure: boolean): string {
+  const sessionId = getSessionId(cookies) ?? crypto.randomUUID();
+  cookies.set(SESSION_COOKIE, sessionId, sessionCookieOptions(secure));
   return sessionId;
 }
 
-const REQUEST_SESSION_KEY = "sessionId";
-
 /**
  * Like ensureSessionId, but once per request: on a first visit the layout and
- * page loaders run in parallel, and each would otherwise mint its own id and
- * create a user row for it. The first caller stores the id in the request's
- * sharedMap; the others reuse it.
+ * page loads run in parallel, and each would otherwise mint its own id and
+ * create a user row for it. The first caller keeps the id in the request's
+ * locals; the others reuse it.
  */
-export function ensureRequestSessionId(event: {
-  cookie: CookieJar;
-  sharedMap: Map<string, unknown>;
-}): string {
-  const existing = event.sharedMap.get(REQUEST_SESSION_KEY);
-  if (typeof existing === "string") return existing;
-  const sessionId = ensureSessionId(event.cookie);
-  event.sharedMap.set(REQUEST_SESSION_KEY, sessionId);
-  return sessionId;
+export function ensureRequestSessionId(
+  event: { cookies: CookieJar; locals: { sessionId?: string } },
+  secure: boolean,
+): string {
+  event.locals.sessionId ??= ensureSessionId(event.cookies, secure);
+  return event.locals.sessionId;
 }

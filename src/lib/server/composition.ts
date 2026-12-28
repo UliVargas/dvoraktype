@@ -1,4 +1,4 @@
-import { db } from "../shared/server/database";
+import { db, pingDb } from "../shared/server/database";
 import { makeTransactionRunner } from "../shared/server/database/transaction";
 import { createRateLimiter } from "../shared/server/rate-limit";
 import { FEEDBACK_LIMIT } from "../modules/feedback/feedback-limits";
@@ -17,6 +17,9 @@ import { makePracticeService } from "../modules/practice/server/practice.service
 import { makeVisitorsRepository } from "../modules/visitors/server/visitors.repository";
 
 // The only place that wires adapters into services. Routes take them from here.
+
+/** For the health check. */
+export const pingDatabase = pingDb;
 
 const visitors = makeVisitorsRepository(db);
 
