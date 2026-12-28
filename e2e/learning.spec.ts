@@ -195,3 +195,25 @@ test("retrying while the result is being saved cancels the way out", async ({
   await page.waitForLoadState("networkidle");
   await expect(page).toHaveURL(/\/leccion\/leccion-00\/$/);
 });
+
+test("a save that fails on the way to the next lesson is reported first", async ({
+  page,
+}) => {
+  await openLesson(page, FIRST);
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/lessons/results", async (route) => {
+    await released;
+    await route.abort();
+  });
+  await typeText(page, await targetText(page));
+  await page.getByRole("button", { name: "Completar" }).click();
+  await expect(page.getByRole("button", { name: "Guardando" })).toBeVisible();
+  release();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page).toHaveURL(/\/leccion\/leccion-00\/$/);
+
+  // Once they know, the button lets them go on
+  await page.getByRole("button", { name: "Completar" }).click();
+  await expect(page).toHaveURL(/\/leccion\/leccion-01\/$/);
+});

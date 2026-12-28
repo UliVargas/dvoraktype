@@ -101,10 +101,15 @@
       return retry();
     }
     // The next lesson stays locked until this result is saved
-    isLeaving = true;
-    await saving;
-    // They retried or went somewhere else meanwhile
-    if (!isLeaving) return;
+    if (!saveError) {
+      isLeaving = true;
+      const error = await saving;
+      // They retried or went somewhere else meanwhile
+      if (!isLeaving) return;
+      isLeaving = false;
+      // Stay, so they see the alert; pressing again goes on
+      if (error) return;
+    }
     const following = lessons[position + 1];
     await goto(following ? `/leccion/${following.id}/` : "/");
   }
