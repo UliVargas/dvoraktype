@@ -30,7 +30,8 @@ Authorized so far: phases 0 and 1 (L1, live since L11) and phase 2 (L12). Phases
 - [x] T6a (S10) 1a4016b inline: shared server code, transaction port, typed errors, boundary rules.
 - [x] T6b (S10) 2b23ab5 inline: `feedback` and `visitors`, composition, error catalogue.
 - [x] T6c (S10) b7ae219 inline: `keyboard` preference and `practice`.
-- [ ] T6d (S10) inline: `lessons`. Risk: item 4 (concurrency). Independent verifier pending.
+- [x] T6d (S10) bc20ba0 inline: `lessons`. Risk: item 4 (concurrency). Verified independently.
+- [x] T6e (S10) 4255cdb, 76e9532 inline: verifier findings: lint gaps, and the driver patch for lost connections. Risk: item 5 (dependencies).
 - [ ] T7 (S8) phase 4, SvelteKit port; lint `.svelte` files with the same boundaries. Not authorized yet.
 - [ ] T8 (S8) phase 5, cut-over. Not authorized yet.
 
@@ -56,3 +57,6 @@ Authorized so far: phases 0 and 1 (L1, live since L11) and phase 2 (L12). Phases
 - L15 (2026-12-28): "Sí, empieza la fase 3".
 - L16: probe on the previous code: 30 of 30 lessons completed when their exercises were saved at once; when the last write failed, the exercise stayed passed with no attempt recorded. A plain transaction would fix the second and break the first (READ COMMITTED: neither save sees the other's exercise), so the lesson row is written first and its lock orders the saves. Both tests were proven by mutation: writing the attempt last fails the first, dropping the transaction fails the second.
 - L17: deviations from the guide: no response envelope (`/api/layout` and the actions keep their contract) and no retry in the transaction adapter (READ COMMITTED raises no serialization conflicts). CHECK limits are repeated in the schema because `shared/` can't import a module; a test keeps them equal.
+- L18: independent verifier: everything in S10 and the contracts met except one blocker. Closing a connection during the new transaction stopped the server (8 of 8; 22 of 25 under load), because postgres.js sent a rollback through a socket that no longer existed. 3.4.10-3.4.12 don't fix it and 4.x is a major version.
+- L19: working around it in the transaction adapter left 9 of 30 saves hanging after a network reset. The cause was two more driver bugs, reproducible on main without transactions: a query sent between a socket's `error` and `close` was never answered, and a cancelled write kept its timer, so the reconnection never sent its first message. The patch fixes the three. Tests RED before it and GREEN after. The verifier's probes on the final build: 0 crashes of 8 and of 25, and 30 of 30 resets answered 503 within 80 ms.
+- L20: accepted: during a deploy, if one visitor saves a lesson's last two exercises at the same moment on the old and the new server, completing it can need one more save (0 of 300 unforced). `[ip-diagnostic]` is only logged when the feedback is saved.
