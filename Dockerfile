@@ -55,6 +55,14 @@ FROM base AS final
 # Use production node environment by default.
 ENV NODE_ENV=production
 
+# The public origin comes from Railway's proxy, unless ORIGIN is set. Forms are
+# rejected when it doesn't match the browser's.
+ENV PROTOCOL_HEADER=x-forwarded-proto
+ENV HOST_HEADER=x-forwarded-host
+
+# Seconds for in-flight requests on SIGTERM. Closing the database can take 2
+# more, and docker stop kills the process after 10.
+ENV SHUTDOWN_TIMEOUT=6
 
 # Run the application as a non-root user.
 USER node
@@ -63,8 +71,7 @@ USER node
 # application from the build stage into the image.
 COPY --chown=node:node package.json .
 COPY --from=prod-deps --chown=node:node /usr/src/app/node_modules ./node_modules
-COPY --from=build --chown=node:node /usr/src/app/dist ./dist
-COPY --from=build --chown=node:node /usr/src/app/server ./server
+COPY --from=build --chown=node:node /usr/src/app/build ./build
 COPY --from=build --chown=node:node /usr/src/app/drizzle ./drizzle
 
 # Container health: /health also checks the database
@@ -75,4 +82,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
 EXPOSE 3000
 
 # Run the application.
-CMD ["node", "server/entry.express"]
+CMD ["node", "build"]

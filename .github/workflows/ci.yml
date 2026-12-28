@@ -45,7 +45,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
-      - run: pnpm build.types
+      - run: pnpm check
       - run: pnpm test
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
@@ -86,11 +86,11 @@ jobs:
             -e DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres \
             -e PORT=3000 \
             dvoraktype:ci
-          # "Server started" is logged by app.listen in src/entry.express.tsx,
+          # "Listening on" is logged by SvelteKit's Node server (build/index.js),
           # after migrations ran. Allow up to 60 s for migrations on a cold runner.
           booted=false
           for i in $(seq 1 60); do
-            if docker logs app 2>&1 | grep -q "Server started"; then booted=true; break; fi
+            if docker logs app 2>&1 | grep -q "Listening on"; then booted=true; break; fi
             if [ "$(docker inspect -f '{{.State.Running}}' app)" != "true" ]; then break; fi
             sleep 1
           done
@@ -101,6 +101,14 @@ jobs:
           fi
           curl -fsS -o /dev/null -w "GET / -> %{http_code}\n" http://localhost:3000/
           curl -fsS -o /dev/null -w "GET /sugerencias/ -> %{http_code}\n" http://localhost:3000/sugerencias/
+          # A form sent through the proxy is accepted, and from another site rejected
+          send() {
+            curl -sS -o /dev/null -w "%{http_code}" -H "Origin: $1" \
+              -H "X-Forwarded-Proto: https" -H "X-Forwarded-Host: dvoraktype.com" \
+              -d type=other -d message= http://localhost:3000/sugerencias/
+          }
+          test "$(send https://dvoraktype.com)" = 400
+          test "$(send https://example.com)" = 403
           curl -fsS -w " <- GET /health\n" http://localhost:3000/health
           # The image must run the Node version the repo pins
           test "$(docker exec app node -v)" = "v$(cat .node-version)"

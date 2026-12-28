@@ -6,7 +6,7 @@ Aplicación web en español para aprender mecanografía en teclado Dvorak (Espa�
 
 | Capa | Tecnología |
 | --- | --- |
-| Aplicación | Qwik City + Express; migración a SvelteKit en curso (`odd/tasks/sveltekit-migration.md`) |
+| Aplicación | SvelteKit 3 (Svelte 5) con `adapter-node` |
 | Estilos | Tailwind CSS 4 |
 | Datos | PostgreSQL 16 + Drizzle (migraciones en `drizzle/`) |
 | Pruebas | Vitest (unitarias, componentes, integración) + Playwright (E2E) |
@@ -37,7 +37,7 @@ Aplicación web en español para aprender mecanografía en teclado Dvorak (Espa�
 
 ## Arquitectura
 
-Destino, según `06-arquitectura.md` de la guía. Lo nuevo nace aquí. El servidor ya vive aquí; `src/components`, `src/hooks` y `src/context` se vacían en la fase 4.
+Según `06-arquitectura.md` de la guía.
 
 ```text
 src/lib/
@@ -46,17 +46,20 @@ src/lib/
     components/         presentacionales, en PascalCase
     schemas/            validación de entrada
     server/             <módulo>.service | ports | repository | filters | entity | mapper | controller
-    client/             adaptadores del navegador
+    client/             adaptadores y estado del navegador (`*.svelte.ts`)
   server/               composition (conecta adaptadores y servicios) y errors (catálogo)
   shared/               solo técnico; nunca importa un módulo
+src/routes/             páginas y endpoints; los contenedores viven junto a su página
+src/hooks.server.ts     migraciones al arrancar y cierre ordenado
 ```
 
 - Los servicios dependen de puertos. Solo los repositorios, sus filtros y `shared/server/database` usan Drizzle.
 - Un módulo usa otro solo por un puerto inyectado o por sus funciones puras.
 - Las rutas hacen de controlador: toman los servicios de `server/composition` y convierten sus errores con `toFailure`.
 - Lo atómico lo decide el servicio con `TransactionRunner`. Dentro de la transacción, todas las llamadas llevan `ctx`, y lo primero que se escribe es la fila que otros guardados también tocan: ese bloqueo los ordena.
-- `eslint.boundaries.js` aplica estas reglas y `src/lib/shared/architecture-rules.test.ts` las prueba. Una regla nueva lleva su caso en esa prueba. Dentro de un módulo, usa rutas relativas.
-- Lo que el lint aún no ve: los `import()` dinámicos y los archivos `.svelte`, que se añaden al portar la interfaz.
+- `eslint.boundaries.js` aplica estas reglas y `src/lib/shared/architecture-rules.test.ts` las prueba. Una regla nueva lleva su caso en esa prueba. Dentro de un módulo, usa rutas relativas; desde fuera, el alias `#lib/`.
+- Los `import()` dinámicos están prohibidos, salvo los paquetes de `LAZY_PACKAGES`, porque se saltan los límites.
+- Los componentes de `components/` solo reciben datos y emiten eventos; la página o su contenedor conecta el estado y guarda.
 
 ## Contratos que no cambian
 
@@ -64,6 +67,7 @@ Los cubre `e2e/contracts.spec.ts`:
 
 - La cookie `sessionId` y sus atributos: si cambia, los visitantes pierden su progreso.
 - Las URL con barra final, los metadatos de cada página y el sitemap.
+- Una página que no existe responde 404 sin crear un visitante.
 - `GET /health`, `POST /api/layout` y el rechazo de formularios de otros sitios.
 
 Tampoco se reescribe el historial de `drizzle/`: el servidor lo aplica al arrancar.
@@ -74,7 +78,7 @@ Las pruebas de base de datos y los E2E necesitan un Postgres desechable en `TEST
 
 ```bash
 pnpm lint
-pnpm build.types
+pnpm check
 pnpm test
 pnpm test:e2e   # compila y prueba la build de producción
 ```

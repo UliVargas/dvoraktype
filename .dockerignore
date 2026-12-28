@@ -1,6 +1,9 @@
 node_modules
-dist
+build
+.svelte-kit
+.codegraph
 .git
 .env
 .DS_Store
-server
+test-results
+playwright-report

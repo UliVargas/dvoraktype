@@ -1,7 +1,7 @@
 # DvorakType ⌨️
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
-![Framework: Qwik](https://img.shields.io/badge/Framework-Qwik-18B6F6.svg?logo=qwik&logoColor=white)
+![Framework: SvelteKit](https://img.shields.io/badge/Framework-SvelteKit-FF3E00.svg?logo=svelte&logoColor=white)
 
 **DvorakType** es una aplicación web interactiva diseñada específicamente para ayudar a hispanohablantes a aprender y dominar la distribución de teclado **Dvorak en Español**. 
 
@@ -14,13 +14,14 @@
   - `Dvorak US Internacional`: Para quienes usan el layout americano pero necesitan tipear en español usando teclas muertas.
   - `Dvorak Latinoamérica (XKB)`: La variante latinoamericana de Linux. Las letras son las mismas que en el Dvorak español; cambia la puntuación: `¿` y `¡` junto al 0, y los acentos (`´`) y la diéresis (`¨`) como teclas muertas a la derecha de la L.
 - **Lecciones Progresivas**: Ejercicios generados con palabras reales en español.
+- **Teclado en pantalla**: marca la siguiente tecla con el color de su dedo, y el Shift de la mano contraria cuando hace falta. Se puede ocultar.
 - **Práctica Libre**: Generador infinito de frases y citas célebres.
 - **Buzón de Sugerencias**: Un sistema anónimo para recibir feedback de la comunidad directamente a la base de datos.
 - **Sincronización de Progreso**: Persistencia del aprendizaje vinculada a sesiones anónimas mediante cookies seguras.
 
 ## 🛠️ Tecnologías Utilizadas
 
-- **Frontend**: [Qwik](https://qwik.builder.io/) - Framework de última generación, súper rápido gracias a su reanudabilidad (resumability).
+- **Aplicación**: [SvelteKit](https://svelte.dev/docs/kit) con [Svelte 5](https://svelte.dev/), servida por Node (`adapter-node`).
 - **Estilos**: [Tailwind CSS v4](https://tailwindcss.com/) - Arquitectura de utilidades con tokens nativos.
 - **Base de Datos**: [PostgreSQL](https://www.postgresql.org/) conectada a través de [Drizzle ORM](https://orm.drizzle.team/) y `postgres-js`.
 - **Iconos**: [Lucide Icons](https://lucide.dev/).
@@ -57,7 +58,7 @@ Asegúrate de tener Node.js (v24+) y `pnpm` instalados en tu sistema.
 
 5. Inicia el servidor de desarrollo:
    ```bash
-   pnpm start
+   pnpm dev
    ```
 
 La aplicación estará corriendo en `http://localhost:5173`.
@@ -79,16 +80,16 @@ El esquema vive en `src/lib/shared/server/database/schema.ts` y las migraciones 
 | Variable | Obligatoria | Uso |
 |---|---|---|
 | `DATABASE_URL` | Sí, en producción | Conexión a PostgreSQL. |
-| `ORIGIN` | No | Origen público para la protección CSRF (por ejemplo `https://dvoraktype.com`). Si no se define, se deriva de `X-Forwarded-Proto` y `X-Forwarded-Host`, que es lo que envía el proxy de Railway. |
+| `ORIGIN` | No | Origen público para la protección CSRF (por ejemplo `https://dvoraktype.com`). Si no se define, la imagen de Docker lo deriva de `X-Forwarded-Proto` y `X-Forwarded-Host`, que es lo que envía el proxy de Railway. Fuera de Docker, `pnpm serve` lo necesita para aceptar formularios (`http://localhost:3000`). |
 | `PORT` | No | Puerto HTTP (por defecto `3000`). |
 | `TRUSTED_PROXY_HOPS` | No | Proxies de confianza delante de la app que añaden su entrada a `X-Forwarded-For` (por defecto `1`, el edge de Railway). La IP del cliente para el límite de envíos se toma de esa posición contando desde el final; `0` usa la dirección del socket. |
 
 ### Producción y Docker
 
-- La imagen (`Dockerfile`) solo incluye dependencias de producción y arranca con `node server/entry.express`.
+- La imagen (`Dockerfile`) solo incluye dependencias de producción y arranca con `node build`.
 - `GET /health` responde `200` si la base de datos contesta y `503` si no (con un límite de 2 s). La imagen lo usa como `HEALTHCHECK`; en Railway puedes configurarlo como health check path.
 - Al arrancar aplica las migraciones antes de aceptar tráfico. Los fallos transitorios se reintentan 7 veces con 45 s de espera en total: base de datos aún no disponible (cada conexión corta a los 10 s), un bloqueo de tabla ocupado por el tráfico (5 s por intento) u otra instancia migrando (hasta 60 s por intento). En el peor caso, el arranque puede tardar varios minutos.
-- Ante `SIGTERM` (por ejemplo, en un deploy) deja de aceptar conexiones, termina las peticiones en curso y cierra la conexión a la base de datos.
+- Ante `SIGTERM` (por ejemplo, en un deploy) deja de aceptar conexiones, termina las peticiones en curso (6 s como máximo, `SHUTDOWN_TIMEOUT`) y cierra la conexión a la base de datos.
 - Para probar la imagen de producción en local: `docker compose up --build` (sirve en `http://localhost:3000`).
 
 ### Tests
