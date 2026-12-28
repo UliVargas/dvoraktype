@@ -44,7 +44,7 @@ Authorized so far: phases 0-3 (live since L22) and phase 4 (L23, L29). Phase 5 i
 - [x] T7f (S6, S11) inline: lint `.svelte` files with the same boundaries; Docker, CI, README and AGENTS.md. Commits: 0833692, 593ca8e.
 - [x] T7h (S14) inline: Node and packages on patched versions. Commit: 219f7ba. Risk: item 5.
 - [x] T7g (S11-S13) independent verification, corrections, then ask before merging. Commits: 8d5689d and the fixes after it. Merge pending on the user.
-- [ ] T8 (S8) phase 5, cut-over. Not authorized yet.
+- [ ] T8 (S8) phase 5, cut-over. Authorized 2026-12-28; live since 5cc6e48. Open: a green CI.
 
 ## Log
 
@@ -94,3 +94,5 @@ Authorized so far: phases 0-3 (live since L22) and phase 4 (L23, L29). Phase 5 i
 - L41: native review of the final code in slices, in a separate worktree, since removed. Server, sessions, saving and delivery (39 files; risk, resilience, reliability): approved and acknowledged. Typing, lessons and pages (29 files; resilience, reliability): approved and acknowledged. Not reviewed natively: keyboard, layout and lint rules, the removal of the Qwik files, docs and lockfile (medium or passive), and the fixes made after each approval.
 - L42: observations of those reviews, fixed: forms work without a proxy (they got 403), a hung database is waited for once in a lesson, "Siguiente" also reports a failed save before moving on (RED, then GREEN), and failing to load the confetti is ignored. Left: `[ip-diagnostic]` still logs IPs until the user confirms the header, and the server no longer compresses HTML, which Cloudflare does in front.
 - L43: final state: 349 unit and 56 E2E tests, types and lint pass; `pnpm audit` clean. Next: the user decides the merge, which is also the cut-over (T8), because a push to main deploys.
+- L44: 2026-12-28, the user answered "Si" to the merge and the push. `main` went to 5cc6e48 and production serves SvelteKit: main pages, sitemap and health 200, unknown page 404, 308 to the trailing slash, same cookie attributes, forms 400 (own, empty message) and 403 (another site).
+- L45: CI on 5cc6e48: the image job passed; the E2E job failed in 3 tests. On Linux, at 320 px, the three menu links added up to 308 px of the 288 available, and the page scrolled 4 px sideways. Fixed with smaller links under 360 px and a stricter test (RED on macOS too, then GREEN); measured without overflow in Linux Chromium from 320 to 390 px. 349 unit and 57 E2E tests pass. Its push is pending on the user.
